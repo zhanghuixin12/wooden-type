@@ -3935,6 +3935,9 @@ html[tinted][fixed-type]:not([fixed-paper]) #app.score-only[data-phase=results] 
  background:var(--stock,#fdfdfb);color:#676767;box-shadow:0 3px 12px #0001;container-type:size
 }
 #app .scene.print .print-table.expanded .press-proof{inset:6%}
+#app .scene.print .print-table.is-revealed{background:transparent!important;border-color:transparent;box-shadow:none}
+#app .scene.print .print-table.is-revealed::before,
+#app .scene.print .print-table.is-revealed :is(.press-frame,.paper-cover,.brush){display:none!important}
 #app .scene.print .print-table.is-revealed .press-proof{display:grid;animation:showProof .48s ease-out}
 #app .press-proof span{font:500 min(calc(65cqw / var(--cols)),calc(68cqh / var(--rows)))/1 var(--serif)}
 @keyframes showProof{from{opacity:0;transform:translateY(-4%)}to{opacity:1;transform:none}}
