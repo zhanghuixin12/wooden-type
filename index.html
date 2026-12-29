@@ -3657,7 +3657,245 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
 #app .scene.teardown .care-side #careSteps{position:absolute;top:100%;background:var(--paper,#fff);z-index:5}
 </style>
 
-</head>
+<style>
+#inkPalette button[value]::before{background-image:linear-gradient(#fff2,#fff2),var(--flecks);background-blend-mode:soft-light;background-size:auto,185px 65px}
+#inkPalette button[value]:not([value=""])::before{background:var(--sample)}
+#dayAtlas.practice #dayScore,#dayAtlas.practice #quickSetting{display:none}
+#dayScore,#quickSetting,#starResult{font:400 clamp(14px,1.95dvh,22px)/1.5 var(--serif);color:#737373;letter-spacing:.035em;text-align:center}
+#dayScore{margin-top:1.1dvh;font-variant-numeric:tabular-nums}
+#dayAtlas #quickSetting{display:flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer}
+#quickSetting input{width:1em;height:1em;accent-color:#747474;cursor:pointer;margin:0}
+#dayAtlas #quickSetting[hidden],#app #starResult[hidden]{display:none}
+#dayAtlas.practice #quickSetting{display:none}
+#app .results-layout:has(#starResult:not([hidden]))>div{gap:clamp(8px,2.45dvh,30px)}
+#starResult .rating{display:flex;gap:.55em;justify-content:center;margin-bottom:.5em}
+#starResult .rating i{display:block;width:clamp(25px,4.6dvh,62px);aspect-ratio:1;position:relative;background:#eee;clip-path:polygon(50% 0,62% 38%,100% 38%,69% 62%,81% 100%,50% 76%,19% 100%,31% 62%,0 38%,38% 38%)}
+#starResult .rating i.earned{background:#888}
+#starResult .rating i::after{content:"";position:absolute;inset:0;background:var(--flecks) center/var(--grain-size);filter:brightness(.67) contrast(2.8);mix-blend-mode:multiply;opacity:.67}
+#starResult .rating i:nth-child(2)::after{background-position:left top}
+#starResult .rating i:nth-child(3)::after{background-position:right bottom}
+#dayAtlas .grain-stars{display:inline-block;position:relative}
+#dayAtlas .grain-stars::after{content:attr(data-icons);position:absolute;inset:0;background:var(--flecks) center/var(--grain-size);background-clip:text;-webkit-text-fill-color:transparent;filter:brightness(.67) contrast(3.5);mix-blend-mode:multiply;opacity:.8}
+#starResult .prize{margin-top:.25em;color:#555}
+#app[data-quick] .scene.is-active .play-tray button[data-speed]::after{content:"»";position:absolute;left:100%;top:0;color:#888;font:18px/1 Georgia}
+#app[data-quick] .scene.is-active .play-tray button[data-speed]{position:relative}
+@media(max-height:540px){#dayAtlas[open]:not(.practice){padding-block:1dvh}#dayScore{font-size:12px;margin-top:1px}#dayAtlas #quickSetting{font-size:12px}#dayAtlas footer{gap:3px}#app .results-layout:has(#starResult:not([hidden]))>div{gap:5px}#starResult{font-size:13px}}
+</style><style>
+#inkPalette{width:min(96vw,calc(21px + 7 * clamp(36px,3vw,52px)))}
+#inkPalette button[value],#inkPalette label{width:calc(100% / 7);box-sizing:border-box}
+#inkPalette button[value]::before,#inkPalette button[value]:not([value=""])::before,#inkPalette label:has(input[type=color])::before{
+ width:72%;background-color:var(--chip,#c8c8c8);background-image:var(--flecks);background-size:180px 64px;background-blend-mode:soft-light
+}
+#inkPalette button:nth-child(2){--chip:#d6b669}
+#inkPalette button:nth-child(3){--chip:#ed81a6}
+#inkPalette button:nth-child(4){--chip:#c4c85a}
+#inkPalette button:nth-child(5){--chip:#87c3ed}
+#inkPalette button:nth-child(6){--chip:#b59ae6}
+#inkPalette label:has(input[type=color])::before{background-image:var(--flecks),linear-gradient(135deg,#ed81a6,#d6b669,#c4c85a,#87c3ed,#b59ae6);background-size:180px 64px,cover;background-blend-mode:soft-light,normal}
+</style><style>#app.pinching[data-held] .scene.is-active:not(.recalled) .play-field,#app.pinching[data-held] .scene.is-active:not(.recalled) .play-field *{cursor:none!important}</style><style>
+#app .care-layout #careTool[hidden]{display:none!important}
+#app #careBoard .extract:enabled{cursor:grab}
+#app #careBoard .extract:enabled:active{cursor:grabbing}
+#app.score-only[data-phase=results] :is(.topbar,#stepsNav,.results-layout>div>:not(#starResult,.result-actions)){display:none!important}
+#app.score-only[data-phase=results] .scene.results.is-active:not([inert]){position:fixed;inset:0;z-index:3000;display:grid;place-items:center;height:100dvh;width:100%;margin:0;padding:0;cursor:pointer;background:white}
+#app.score-only .scene.results .results-layout{display:grid;place-items:center;width:100%;height:auto;padding:0;margin:0}
+#app.score-only #starResult{font-size:clamp(17px,2.8vmin,30px);letter-spacing:.08em;cursor:pointer}
+#app.score-only #starResult .rating{gap:clamp(12px,2.5vmin,32px);margin-bottom:4vmin}
+#app.score-only #starResult .rating i{width:clamp(54px,11vmin,132px)}
+html[tinted][fixed-type]:not([fixed-paper]) #app.score-only[data-phase=results] .scene.results.is-active{background:var(--stock)}
+</style><style>
+#app .scene .play-tray :is(.care-rack,.brush-tools,.tool-row){display:flex!important;align-items:center;justify-content:center;flex-wrap:nowrap;gap:clamp(12px,2vw,34px)}
+#app .scene .play-tray :is(.brush-tools .brush-choice,.care-rack .care-tool,.tool-row .tool,.pick-tool):not([hidden]){
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;background:transparent!important;
+ margin:0;padding:0;min-width:clamp(42px,4.6vw,78px);width:auto;opacity:1;transition:filter .2s,opacity .25s
+}
+#app .scene .play-tray :is(.brush-tools .brush-choice,.care-rack .care-tool,.tool-row .tool,.pick-tool):disabled:not(.is-current,[aria-pressed=true]){
+ opacity:.48!important;pointer-events:none;animation:none!important
+}
+#app .scene .play-tray .care-rack .care-tool[hidden]{display:none!important}
+#app .scene .play-tray .care-rack .care-tool svg{display:block!important;margin:0!important;transform:none!important;filter:url(#woodDust);color:#aaa}
+#app .scene .play-tray .care-rack .spare{animation:none!important}
+#app .scene .play-tray .tool-row .tool.done .tool-sample i.used:first-child{display:block!important;visibility:visible;opacity:1}
+#app .scene .play-tray :is(.tool-sample,.brush-choice svg,.care-tool svg){height:clamp(32px,6.4dvh,76px)!important}
+#app .scene .play-tray :is(#paperTool,#inkTool,[data-recall=inkTool],[data-recall=paperTool]) i{margin:0;scale:.83}
+#app .scene .play-tray :is(#paperTool,#inkTool,[data-recall=inkTool],[data-recall=paperTool]){gap:5px}
+#app .scene .play-tray :is(#paperTool,[data-recall=paperTool]){order:1}
+#app .scene .play-tray .type-actions{order:2}
+#app .scene:is(.print,.typeset) .play-tray{width:100%;gap:6px clamp(12px,2vw,34px)}
+#app .scene .play-tray .care-meter{display:none!important}
+@media(max-width:700px),(max-height:540px){
+#app .scene .play-tray :is(.tool-sample,.brush-choice svg,.care-tool svg){height:32px!important}
+#app .scene:is(.print,.typeset) .play-tray{padding-inline:0;gap:4px 10px}
+#app .scene .play-tray :is(.brush-tools,.tool-row){gap:9px}
+#app .scene .play-tray .tool-row .tool{min-width:34px!important}
+#app .scene .play-tray .tool-row .tool .tool-sample.wood{width:36px}
+}
+@media(max-width:700px) and (min-height:541px){
+#app .scene:is(.typeset,.print,.teardown) :is(.type-layout,.print-layout,.care-layout){--fixed-tools:126px}
+#app .scene.typeset .play-tray :is(.loose-types:not(:empty),.blank-supply:not([hidden])){flex-basis:100%}
+}
+#app .scene .play-tray :is(#inkTool,[data-recall=inkTool]) i{margin-block:calc((clamp(32px,6.4dvh,76px) - 15px)/2)}
+#app .scene .play-tray :is(#paperTool,[data-recall=paperTool]) i{height:clamp(32px,6.4dvh,76px);width:clamp(30px,5.8dvh,70px)}
+@media(max-width:700px),(max-height:540px){
+ #app .scene .play-tray :is(#inkTool,[data-recall=inkTool]) i{margin-block:8.5px}
+ #app .scene .play-tray :is(#paperTool,[data-recall=paperTool]) i{height:32px;width:30px}
+}
+</style>
+
+<style>
+#app.score-only:not(.score-ready) .results-layout .result-actions,
+#app.score-only.score-ready #starResult{display:none!important}
+#app.score-only.score-ready .scene.results.is-active:not([inert]){cursor:default}
+#app.score-only.score-ready .results-layout .result-actions{display:flex;gap:clamp(12px,3vw,52px);justify-content:center;align-items:center}
+#app.score-only.score-ready .result-actions button:not([hidden]){font-size:clamp(16px,2.65vmin,30px);padding:.6em .9em;white-space:nowrap}
+@media(max-width:540px){#app.score-only.score-ready .results-layout .result-actions{flex-direction:column}}
+</style><style>
+#dayAtlas #dayRoute .day-stop[aria-pressed=true] .day-face b{padding-bottom:calc(var(--height)*.1);font-size:calc(min(var(--leaf),var(--height))*.53 / var(--side));container-type:inline-size}
+#dayAtlas .day-limits{position:absolute;left:0;right:0;direction:ltr;white-space:nowrap;font:400 5.2cqw/1.2 var(--serif);color:#858585;letter-spacing:0}
+#dayAtlas .day-limits{bottom:6%;display:flex;justify-content:space-evenly;font-size:5cqw;font-variant-numeric:tabular-nums}
+#dayAtlas #dayRoute .day-limits .grain-stars{font-size:10cqw;color:#999;letter-spacing:.12em}
+#dayAtlas.view-history #dayRoute,#dayAtlas.view-history #atlasExtras,#dayAtlas.view-history #quickSetting{display:none!important}
+#dayAtlas.view-history[open]{padding-block:3dvh;grid-template-rows:1fr auto 1fr}
+#dayHistory:not([hidden]){width:min(88vw,62dvh,610px);margin:auto;text-align:center;color:#777;font:400 clamp(14px,2.1vmin,23px)/1.5 var(--serif);font-variant-numeric:tabular-nums}
+#dayHistory .history-word{font-size:1.8em;letter-spacing:.12em;margin-bottom:2.6dvh}
+#dayHistory .history-best{display:flex;align-items:center;gap:1em;background:#f4f4f4;padding:.6em 1em}
+#dayHistory strong{margin-left:auto;font-size:1.5em;font-weight:400;color:#555}
+#dayHistory .grain-stars{letter-spacing:.15em}
+.history-table{padding:.65em 1em;background:#ffffffed}
+.history-table>div:not(.history-empty){display:grid;grid-template-columns:1.25fr 1fr 1fr;text-align:right;padding:.35em 0}
+.history-table>div span:first-child{text-align:left}
+.history-head,.history-empty{color:#999}
+.history-empty{padding:3dvh 0}
+#app.score-only #starResult{width:min(84vw,61vmin,600px);margin:auto;font-size:clamp(15px,2.45vmin,27px);font-variant-numeric:tabular-nums}
+#app.score-only #starResult .rating{justify-content:space-around;gap:0;margin-bottom:3.5vmin}
+#starResult .rating-cell{display:grid;justify-items:center;gap:1.4vmin;color:#999}
+#starResult .score-lines>div{display:flex;align-items:baseline;justify-content:space-between;padding:.32em .8em}
+#starResult .score-lines .score-total{margin-top:.55em;background:#f4f4f4;color:#585858}
+#starResult .score-total span:last-child{font-size:1.65em}
+@media(max-width:540px){#app.score-only #starResult{width:82vw}}
+@media(max-height:540px){
+ #dayHistory:not([hidden]){width:min(76vw,440px);font-size:13px}
+ #dayHistory .history-word{font-size:1.2em;margin-bottom:1dvh}
+ #dayHistory .history-best,.history-table{padding:.2em .65em}
+ .history-table>div:not(.history-empty){padding:0}
+ #app.score-only #starResult{width:min(85vw,340px)}
+ #app.score-only #starResult .score-lines>div{padding:.18em .8em}
+}
+#dayAtlas .day-limits .earned .grain-stars{color:#777}
+#app .scene.typeset .play-tray .blank-supply:not([hidden]){
+ display:flex!important;flex-flow:column;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-height:0;margin:0;align-self:center;transition:opacity .32s
+}
+#app .scene.typeset .play-tray .blank-supply:disabled{opacity:.45;pointer-events:none}
+#app .scene.typeset .play-tray .blank-supply:disabled .blank-sample{animation:none!important}
+#app .scene.typeset .play-tray .blank-count{white-space:nowrap}
+#app .type-layout .play-tray .loose-types:has(.return-type){display:flex!important;align-items:center;justify-content:center;gap:1vmin;overflow:visible}
+#app .type-layout .play-tray .loose-types .return-type{display:grid!important;visibility:visible!important;place-items:center;opacity:1;transform:none}
+#app .type-layout .play-tray .loose-types .return-type:disabled{opacity:.8!important;pointer-events:none}
+#app .scene .play-tray #inkTool i{transition:scale .25s}
+#app .scene.print #inkOverlay{container-type:size;display:grid;place-items:center;grid-template:100% / 100%}
+#app .scene.print #inkOverlay .ink-panel{width:min(100cqw,100cqh);height:auto;margin:0}
+#app .scene.print #inkOverlay .ink-panel .inkstone{width:90%;height:auto;aspect-ratio:1;margin:auto}
+#inkFollower{display:none;position:absolute;pointer-events:none;z-index:8;width:clamp(38px,6vmin,80px);aspect-ratio:3/1;transform:translate(-50%,-50%) rotate(-22deg);background:#777 var(--flecks) center/var(--grain-size);background-blend-mode:multiply;opacity:.76;transition:width .14s ease-out,opacity .14s ease-out}
+#app[data-held=inkTool] #inkOverlay.is-visible:has(#inkFollower.tracking) #inkstone{cursor:none!important}
+#app[data-held=inkTool] #inkOverlay.is-visible #inkFollower.tracking{display:block}
+#inkFollower.grinding{width:clamp(68px,13vmin,180px);opacity:.48}
+#dayAtlas #dayRoute .file-tab .grain-stars{writing-mode:vertical-rl;text-orientation:upright;font:normal min(calc(var(--ridge)*.34),calc(var(--height)*.082))/1.15 var(--serif);letter-spacing:0;margin-top:.6em;color:#656565}
+#dayAtlas #dayRoute .day-stop[aria-pressed=true] .day-face b{padding-bottom:0}
+#dayAtlas #dayRoute .day-stop:enabled:hover .file-tab{translate:0 -3%}
+
+@media(max-width:700px){
+ #app .scene.typeset .play-tray .blank-supply .blank-sample{width:32px;height:32px}
+ #app .scene.typeset .play-tray .blank-supply .blank-count{font-size:12px!important}
+}
+#dayAtlas .day-limits .grain-stars{font-size:7.4cqw;line-height:1;vertical-align:-.06em}
+#dayAtlas .grain-stars{color:#a4a4a4}
+#dayAtlas .grain-stars::after{opacity:.5}
+#app.score-only #starResult .rating i{width:clamp(68px,15vmin,174px);background:#f3f3f3}
+#app.score-only #starResult .rating i.earned{background:#bcbcbc}
+#app.score-only #starResult .rating i::after{opacity:.5}
+#dayAtlas #dayRoute .day-stop .day-face{left:calc(var(--ridge)*.2);overflow:hidden}
+#dayAtlas #dayRoute .day-stop[aria-pressed=true] .day-face b{width:calc(var(--leaf) - 6px);animation:none}
+@media(prefers-reduced-motion:no-preference){
+ #dayAtlas #dayRoute .day-stop:enabled{transition:flex-basis .65s cubic-bezier(.35,0,.24,1)}
+ #dayAtlas #dayRoute .day-stop .day-face{transition:background-color .32s}
+}
+#dayAtlas #quickSetting{cursor:default;font-size:clamp(12px,1.8dvh,20px)}
+#app .scene .play-tray .one-use{font:400 var(--caption-size)/1.5 var(--serif);border:0;color:#606060;background:#efefef;padding:.38em .7em;cursor:pointer;white-space:nowrap}
+#app .scene .play-tray .one-use:hover{background:#ddd}
+</style><style>
+#app .scene.typeset .type-layout{--fixed-tools:clamp(126px,19dvh,212px)}
+#app .scene.typeset .type-layout .play-tray{display:flex!important;flex-flow:row wrap;align-content:center;justify-content:center;row-gap:clamp(10px,1.7dvh,20px)}
+#app .scene.typeset .type-stock{--block:min(11vw,clamp(38px,6.4dvh,72px));display:flex;flex:0 0 100%;align-items:center;justify-content:center;gap:clamp(7px,1.35vmin,16px);height:var(--block)}
+#app .scene.typeset .type-stock .loose-types:not([hidden]){display:flex!important;flex:0 1 auto!important;width:auto;max-width:none;flex-wrap:nowrap;align-items:center;justify-content:center;gap:inherit;margin:0;padding:0;overflow:visible}
+#app .scene.typeset .type-stock .loose-type:not([hidden],.is-placed){display:grid!important;place-items:center;transition:opacity .36s}
+#app .scene.typeset .type-stock .loose-type.is-placed{display:none!important}
+#app .scene.typeset .type-stock .loose-type:disabled:not(.return-type){opacity:.57!important;pointer-events:none}
+#app .scene.typeset .play-tray .type-stock :is(.loose-type,.blank-sample){width:var(--block)!important;height:var(--block)!important;min-height:0;min-width:0;font-size:calc(var(--block)*.65);flex:none}
+#app .scene.typeset .type-stock .blank-supply .blank-count{display:none}
+#app .scene.typeset .type-stock .blank-supply{height:var(--block);width:var(--block);padding:0}
+#app .scene.typeset .type-stock .blank-supply .blank-sample{margin:0}
+@media(max-height:540px){#app .scene.typeset .type-layout{--fixed-tools:100px}#app .scene.typeset .type-stock{--block:32px}}
+</style><style>
+#app.score-only[data-phase=results] .scene.results.is-active:not([inert]),#app.score-only #starResult{cursor:default}
+#app #starResult .score-continue{margin:3vmin auto 0;padding:.5em 1.6em;font:inherit;letter-spacing:.12em;background:none;border:none;color:#777;cursor:pointer;transition:color .2s,transform .2s}
+#app #starResult .score-continue:is(:hover,:focus-visible){color:#444;transform:scale(1.06)}
+@media(max-height:420px){#app #starResult .score-continue{margin-top:1vmin;padding:.2em 1em}}
+</style><style>
+#library #sortBar:not([hidden]){text-align:center;margin-top:14px;font:400 clamp(14px,1.9dvh,19px)/1.55 var(--serif);color:#777}
+#sortBar :is(button,input,select){font:inherit;color:inherit;border:none;background:#f2f2f2;padding:.36em .72em;max-width:100%}
+#sortBar select,#sortBar input{width:8em}
+#sortBar button:enabled,#sortDest{cursor:pointer}
+#sortBar button:enabled:hover,#sortBar #sortSave{background:#e2e2e2;color:#555}
+#sortBar button:disabled{opacity:.45}
+#sortStatus{margin:.55em 0 0;font-size:.93em}
+#moveTypes:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#library.sorting :is(#libraryQuery,#libraryNote,#takeMatched,#storageNote,#switchAccount){display:none!important}
+#library.sorting #savedDrawers{max-height:48dvh}
+#library.sorting #savedDrawers .letter[aria-pressed=true]{background:#888;color:white;outline:0}
+#library.sorting .drawer-name{cursor:pointer}
+#app .scene .play-tray #sortQuick[aria-pressed=true]{background:#777!important;color:white;box-shadow:none}
+#app .scene.typeset .play-tray #sortQuick{order:3}
+#app .scene .play-tray #sortQuick{font-size:clamp(12px,1.8dvh,18px);padding:.25em .5em}
+</style><style>
+#library .drawer-name[role=button]{cursor:text}
+#library .drawer-name[role=button]:hover{color:#525252}
+#library .case-name{width:100%;min-width:0;padding:.2em;background:#fff;border:0;border-bottom:1px solid #aaa;outline:none;font:inherit;color:#555}
+#library.sorting .drawer-letters .letter{touch-action:none;cursor:grab;user-select:none}
+#library.sorting .drawer.sort-over{background:#eee}
+#library .sort-ghost{pointer-events:none;position:absolute;z-index:20;transform:translate(-50%,-50%) scaleX(-1);display:grid;place-items:center;width:48px;height:48px;background:#ddd var(--flecks) center/var(--grain-size);font:32px var(--serif);color:#555}
+</style><style>
+#app .scene.typeset .type-layout{--fixed-tools:clamp(143px,22dvh,255px)}
+#app .scene.typeset .type-layout .play-tray{row-gap:clamp(12px,2dvh,23px)}
+#app .scene.typeset .type-stock{--tag:clamp(13px,1.88dvh,22px);--gap:clamp(6px,1.2vmin,13px);--block:min(10vw,clamp(34px,6dvh,70px));height:auto;gap:clamp(20px,4vmin,46px)}
+#app .scene.typeset .play-tray .type-stock :is(.pending-stock,.blank-supply:not([hidden])){display:grid!important;grid-template-rows:var(--block) calc(1.45 * var(--tag));gap:6px!important;align-items:center;justify-items:center;justify-content:center;width:auto;height:auto;min-width:calc(4.3 * var(--tag));padding:0;margin:0}
+#app .scene.typeset .type-stock .pending-stock{width:calc(var(--columns) * (var(--block) + var(--gap)) - var(--gap))!important}
+#app .scene.typeset .pending-stock .loose-types:not([hidden]){gap:var(--gap)!important;grid-row:1}
+#app .scene.typeset .type-stock :is(.stock-label,.blank-supply .blank-count){display:block!important;grid-row:2;font:400 var(--tag)/1.4 var(--serif)!important;letter-spacing:.045em;white-space:nowrap;color:#808080}
+#app .scene.typeset .play-tray .type-stock .blank-supply:disabled{opacity:1}
+#app .scene.typeset .type-stock .blank-supply:disabled .blank-sample{opacity:.55}
+#app .scene.typeset .type-stock .loose-type{transform:none;rotate:0!important}
+#app .scene.typeset .play-tray :is(.tool-row .tool,#paperTool){width:clamp(44px,7dvh,88px);flex:none}
+@media(max-height:540px){#app .scene.typeset .type-layout{--fixed-tools:119px}#app .scene.typeset .type-stock{--block:30px;--tag:12px}#app .scene.typeset .type-layout .play-tray{row-gap:8px}}
+</style><style>
+#stepText .verse-open{background:none;padding:0;border:none;color:#424242;font:inherit;font-weight:600;letter-spacing:.08em;cursor:pointer;pointer-events:auto;transition:color .2s,transform .2s}
+#stepText .verse-open:is(:hover,:focus-visible){color:#222;transform:scale(1.04)}
+#verseSheet{margin:auto;padding:clamp(22px,4vw,48px);border:0;width:min(92vw,790px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;color:#626262;background:white;font:400 clamp(16px,2.35vmin,22px)/1.85 var(--serif);text-align:center}
+#verseSheet::backdrop{background:#eee9;backdrop-filter:blur(5px)}
+#verseSheet h2{font-size:1.28em;font-weight:400;margin:0 0 1em;letter-spacing:.1em}
+#verseClose{position:absolute;right:1em;top:1em;font:inherit;font-size:.78em;border:none;background:none;color:#777;cursor:pointer}
+.full-verse{columns:2;column-gap:1em;letter-spacing:.06em;white-space:nowrap}
+.full-verse div:nth-child(odd):not(:first-child){margin-top:.4em}
+#verseGuide{color:#777;font-size:.8em;max-width:none;text-align:center;text-wrap:balance;margin:1.6em auto 0}
+@media(max-width:600px){.full-verse{columns:1}#verseSheet{font-size:16px}}
+</style><style>
+.tray-pair{display:flex;align-items:center;justify-content:center;gap:5vw;width:100%;height:100%;min-height:0;container-type:size}
+.tray-side{display:grid;justify-items:center;gap:6px;font-size:clamp(14px,2dvh,22px)}
+#app .scene .return-layout .tray-pair .sort-wheel{height:auto;width:min(44cqw,calc(100cqh - 36px),480px)}
+.tray-pair .sort-hub{font-size:clamp(11px,4cqw,18px);white-space:nowrap}
+#app .scene .play-tray .care-rack #careTool.is-current:disabled svg{color:#858585}
+#app:not([data-tutorial]) #huntTitle{visibility:hidden}
+#app:not([data-tutorial]) .target-block:disabled{cursor:default;opacity:1;pointer-events:none}
+</style></head>
 <body>
   <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
     <defs>
@@ -3748,20 +3986,20 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
           <div class="return-copy">
             <h2 id="guideTitle"><span class="folio">05</span> 归盘</h2>
             <h3>转轮排字盘</h3>
-            <p>元代王祯在《农书》中记载了两面转轮 工匠坐在中间 转动字盘 就能把要找的字送到手边</p>
-            <div class="wheel-modes" role="group" aria-label="转轮分区">
-              <button type="button" data-wheel="0" aria-pressed="true"><strong>韵字轮</strong><span>按韵部分格 同韵的字放在一起</span></button>
-              <button type="button" data-wheel="1" aria-pressed="false"><strong>杂字轮</strong><span>另放杂字 便于分盘取用</span></button>
-            </div>
+            <p>王祯《农书》记载，工匠坐在两轮之间，一轮按韵排字，一轮另放杂字。</p>
             <p class="return-why">印完把字模洗净 阴干 放回原格 你也可以按偏旁或字形给字框命名 下次直接从个人字库取字</p>
             <button class="button button--ink" id="guideContinue" type="button">返回归盘</button>
           </div>
           <figure class="sort-figure">
-            <div class="sort-wheel" tabindex="0" role="slider" aria-label="转动字盘" aria-valuemin="1" aria-valuemax="8">
+            <div class="tray-pair"><div class="tray-side"><div class="sort-wheel" tabindex="0" role="slider" aria-label="韵字轮" aria-valuemin="1" aria-valuemax="8">
               <svg viewBox="-226 -226 452 452" aria-hidden="true" class="sort-disc"></svg>
               <span class="sort-hub"></span>
             </div>
-            <figcaption><span id="wheelSample" aria-live="polite"></span><span>拖动转盘或点选分区</span></figcaption>
+            <span>韵字轮</span></div><div class="tray-side"><div class="sort-wheel" tabindex="0" role="slider" aria-label="杂字轮" aria-valuemin="1" aria-valuemax="8">
+              <svg viewBox="-226 -226 452 452" aria-hidden="true" class="sort-disc"></svg>
+              <span class="sort-hub"></span>
+            </div>
+            <span>杂字轮</span></div></div><figcaption><span>拖动转盘或点选分区</span></figcaption>
           </figure>
         </div>
       </section>
@@ -3809,7 +4047,7 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
               <div class="wheel-rotor" id="wheelRotor"></div>
             </div>
           </div></div>
-          <aside class="hunt-side"><div class="play-head"><div class="chapter" role="heading" aria-level="2"><span class="folio">01</span> <span class="chinese" lang="zh-CN">捡<span>字</span></span><span class="latin" lang="en">Picking</span></div><h2 aria-live="polite" id="huntTitle">转轮排字盘取字</h2></div><div class="play-tray" role="group"><button type="button" id="pickTongs" class="pick-tool" aria-pressed="false"><svg viewBox="0 0 90 74" fill="currentColor" aria-hidden="true"><path d="M18 3H23L42 62L49 63L67 2H72L54 73L35 69Z"/></svg>字模夹</button><div class="word-rail" id="wordRail" aria-label="转轮排字盘取字 已取的字可点击撤回"></div>
+          <aside class="hunt-side"><div class="play-head"><div class="chapter" role="heading" aria-level="2"><span class="folio">01</span> <span class="chinese" lang="zh-CN">捡<span>字</span></span><span class="latin" lang="en">Picking</span></div><h2 aria-live="polite" id="huntTitle">转轮排字盘取字</h2></div><div class="play-tray" role="group"><button type="button" id="pickTongs" class="pick-tool" aria-pressed="false"><svg viewBox="0 0 90 74" fill="currentColor" aria-hidden="true"><path d="M18 3H21L42 62L49 63L69 2H72L54 73L35 69Z"/></svg>字模夹</button><div class="word-rail" id="wordRail" aria-label="转轮排字盘取字 已取的字可点击撤回"></div>
             <button type="button" class="library-link" id="takeFromLibrary" hidden>我的字库</button>
               <div class="radical-row" id="radicalRow">
                 <button class="radical" type="button" data-radical="all">全盘</button>
@@ -3830,8 +4068,8 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
 
           </div></div>
           <aside class="type-side"><div class="play-head"><div class="chapter" role="heading" aria-level="2"><span class="folio">02</span> <span class="chinese" lang="zh-CN">排<span>版</span></span><span class="latin" lang="en">Typesetting</span></div><p class="type-note" id="typeNote" aria-live="polite"></p></div><div class="play-tray" role="group"><button type="button" class="undo-free" id="undoFree" hidden>撤回上一枚</button>
-            <div class="loose-types" id="looseTypes"></div>
-            <button type="button" hidden class="pick-tool" id="paperTool"><i></i>垫纸</button><button type="button" class="blank-supply" id="blankSupply" hidden><span class="blank-sample"></span><span class="blank-count"></span></button>
+            <div class="type-stock"><div class="pending-stock"><div class="loose-types" id="looseTypes"></div><span class="stock-label">待排字模</span></div>
+            <button type="button" class="blank-supply" id="blankSupply" hidden><span class="blank-sample"></span><span class="blank-count"></span></button></div><button type="button" hidden class="pick-tool" id="paperTool"><i></i>垫纸</button>
             <div class="tool-row">
               <button class="tool bamboo-tool" id="bigBamboo" type="button" disabled>
                 <span class="tool-sample bamboo" aria-hidden="true"><i></i><i></i></span>
@@ -3846,7 +4084,6 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
             
             <div class="type-actions">
               <button class="button button--ink" id="toPrint" type="button" disabled>去印刷</button>
-              <button class="demo-toggle" type="button" id="demoButton">操作演示</button>
             </div></div></aside>
         </div>
       </section>
@@ -3877,11 +4114,9 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
               <svg class="lower" viewBox="0 0 56 70"><use href="#downShape"/></svg>
               <svg class="upper" viewBox="0 0 56 70"><use href="#upShape"/></svg>
             </div>
-            <div class="print-stamp" id="printStamp">张三 印</div>
             <div class="ink-overlay" id="inkOverlay" aria-hidden="true">
               <div class="ink-panel">
                 <div class="inkstone" id="inkstone">
-                  <div class="ink-stick" id="inkStick"></div>
                   <div class="ink-center"></div>
                 </div>
                 <p class="ink-percent" id="inkPercent">00%</p>
@@ -3918,7 +4153,7 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
             <h2>我的字库</h2>
             <form class="file-form" id="boxForm">
               <label for="boxName" class="sr-only">字框偏旁或特征</label>
-              <input id="boxName" maxlength="18" placeholder="韵部 偏旁或特征" autocomplete="off" enterkeyhint="done">
+              <input id="boxName" maxlength="18" placeholder="部首或自定义名称" autocomplete="off" enterkeyhint="done">
               <button class="button" type="submit">新建字框</button>
             </form>
             <div class="drawers" id="drawers"></div>
@@ -3931,7 +4166,7 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
           <div>
             <p class="day-progress" id="resultProgress"></p>
             <h2 class="results-title" id="resultsTitle"></h2>
-            <p class="result-note" id="resultNote"></p>
+            <div id="starResult" hidden aria-live="polite"></div><p class="result-note" id="resultNote"></p>
             <div class="result-actions">
               <button class="button button--accent" id="nextDay" type="button">开启第二日</button>
               <button class="button" id="retryDay" type="button">再试一次</button>
@@ -3953,8 +4188,14 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
   </div>
   <dialog id="dayAtlas" aria-labelledby="atlasTitle">
 <header><span id="atlasMode"></span><h2 id="atlasTitle"></h2><button id="atlasExit">返回</button></header>
-<div id="dayRoute"></div><div id="lessons" hidden></div>
-<footer><div id="atlasNav"><button id="atlasGo" aria-live="polite"></button></div><div id="atlasExtras"><button id="atlasResume" hidden></button><button id="atlasFree" hidden></button></div></footer>
+<div id="dayRoute"></div><section id="dayHistory" hidden></section><div id="lessons" hidden></div>
+<footer><div id="atlasNav"><button id="atlasGo" aria-live="polite"></button></div><div id="quickSetting" hidden></div><div id="atlasExtras"><button id="atlasResume" hidden></button><button id="atlasFree" hidden></button></div></footer>
+</dialog>
+<dialog id="verseSheet" aria-labelledby="verseTitle">
+<form method="dialog"><button id="verseClose">收起</button></form>
+<h2 id="verseTitle">瑞安捡字诗</h2>
+<div class="full-verse" lang="zh-Hant"><div>君王立殿堂　朝輔盡純良</div><div>庶民如律禮　平大净封疆</div><div>折梅逢驛使　寄與隴頭人</div><div>江南無所有　聊贈數支春</div><div>疾風知勁草　世亂識忠臣</div><div>士窮見節義　國破別堅貞</div><div>臺史登金闕　將帥拜丹墀</div><div>日光升戶牖　月色嚮屏巾</div><div>山疊猿聲嘯　雲飛鳥影斜</div><div>林叢威虎豹　旗熾走龍蛇</div><div>卷食雖多厚　翼韻韜略精</div><div>井爾甸周豫　特事參軍兵</div><div>飲酌羅暨暢　瓦缺及豐承</div><div>玄黃赤白目　毛齒骨革角</div><div>髮老身手足　叔孫孝父母</div><div>來去上中下　雜字俱後落</div></div>
+<p id="verseGuide"></p>
 </dialog>
 <dialog id="library" aria-labelledby="libraryName">
     <div class="library-header"><button type="button" class="home-link" id="homeLibrary" aria-label="首页" title="首页"></button><h2 id="libraryName">我的字库</h2><button id="closeLibrary" type="button" aria-label="关闭">×</button></div>
@@ -3964,7 +4205,18 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
     </form>
     <p class="query-note" id="libraryNote" aria-live="polite"></p>
     <button class="library-match" type="button" id="takeMatched" hidden></button>
-    <div id="savedDrawers" class="drawers"></div>
+    <div id="sortBar" hidden>
+ <button id="sortStart" type="button"></button>
+ <form id="moveTypes" hidden>
+ <select id="sortDest" aria-label="选择字框"></select>
+ <input id="customCase" maxlength="18" placeholder="新字框" hidden>
+ <button id="moveSelected" type="submit">移入</button>
+ <button id="sortCancel" type="button">取消</button>
+ <button id="sortSave" type="button">保存</button>
+ </form>
+ <p id="sortStatus" aria-live="polite"></p>
+</div>
+<div id="savedDrawers" class="drawers"></div>
     <p class="storage-note" id="storageNote"></p>
 <button id="switchAccount" type="button">切换账号</button>
   </dialog>
@@ -3987,7 +4239,7 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
         return angle;
       };
       const openingOrders = [
-        ["平安",160,16], ["顺遂如意",136,32], ["琳琅满目",114,48],
+        ["山水",160,16], ["顺遂如意",136,32], ["琳琅满目",114,48],
         ["春风轻拂柳岸",180,64], ["明月照山间路",180,80],
         ["云开月明花好人圆",215,96], ["山高水长春风得意",215,112],
         ["明月松间照清泉石上流",250,120], ["白日依山尽黄河入海流",250,120],
@@ -4110,10 +4362,8 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
         printTable: $("#printTable"),
         printWord: $("#printWord"),
         brush: $("#brush"),
-        printStamp: $("#printStamp"),
         inkOverlay: $("#inkOverlay"),
         inkstone: $("#inkstone"),
-        inkStick: $("#inkStick"),
         inkPercent: $("#inkPercent"),
 
 
@@ -4159,7 +4409,7 @@ cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F200
         washed: new Set(),
         resultsTimer: 0
       };
-      const day=()=>state.freeWord ? {word:state.freeWord} : orderAt(state.dayIndex);
+      const day=()=>state.freeWord ? {word:state.freeWord} : state.mode==="tutorial" ? {...openingOrders[0],word:"平安"} : orderAt(state.dayIndex);
       const isTimed=()=>state.mode==="challenge" && !state.freeWord;
       const targets = () => [...day().word];
       let toastTimer = 0;
@@ -4298,7 +4548,7 @@ function dockTitle(){
         if(name!=="teardown")cancelAnimationFrame(care?.frame);
         if(library.open && state.phase!==name) library.close();
         state.phase = name;
-        dom.app.dataset.phase = name;
+        dom.app.dataset.phase = name;markQuick();
         if(name==="choice"||name==="order"){paintBackdrop();track(mouseX,mouseY)}
         dom.dayLabel.tabIndex=needsTutorial()&&cuePhases.includes(name)?0:-1;
         if(dom.dayLabel.tabIndex===0){dom.dayLabel.setAttribute("role","button");dom.dayLabel.title=englishMode?"Choose a step":"选择步骤"}else{dom.dayLabel.removeAttribute("role");dom.dayLabel.removeAttribute("title")}
@@ -4361,7 +4611,7 @@ function dockTitle(){
       function resetDayState() {
         stopTimer();
         clearTimeout(inkDelay);cancelAnimationFrame(care?.frame);
-        state.errors = 0;
+        state.errors = 0;state.penaltyOverflow=0;
         state.completedOrders = 0;
         state.timeLeft = 0;
         state.wheelAngle = 0;
@@ -4433,7 +4683,7 @@ syncEntryLabel();
       const exhibitText=[
         [
           ["转轮排字盘","王祯《农书》记载 两轮并用","一轮按韵分字 一轮另收杂字","印毕拆版 字模各归原位","拖动转轮 查看分区"],
-          ["转轮捡字","一人查韵册报号 一人转盘取字","瑞安谱师用捡字诗记字位","如「君王立殿堂」"],
+          ["转轮捡字","一人查韵册报号 一人转盘取字","瑞安谱师用捡字诗记字位","君王立殿堂"],
           ["入框排版","竹片隔开各列 反字自上而下 从左向右排","填满空位再扶正字模 取出低字 垫纸后放回","最后在版框松动处打入木楔"],
           ["上墨印刷","用下刷蘸墨 均匀刷过字面","覆纸后用上刷轻擦","揭纸 反刻的字就印成了正字"],
           ["拆版取字","抽出木楔和竹片 取下字模与填空木块","用清水轻刷残墨 干布吸去水分","放在通风处阴干 再归盘"]
@@ -4560,12 +4810,21 @@ syncEntryLabel();
         const copy=document.createElement("div");
         copy.className="ex-copy";
         copy.innerHTML='<div aria-live="polite"><h2 id="ex-title">'+title+'</h2>'+
-          lines.map(line=>'<p>'+line+'</p>').join("")+'</div>'+
+          lines.map(line=>'<p>'+line.replace("君王立殿堂",'<button type="button" class="verse-open" aria-haspopup="dialog">君王立殿堂</button>')+'</p>').join("")+'</div>'+
           '<div class="ex-actions"><button class="plain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>'+
           (englishMode?"Replay":"重播")+'</button><button class="plain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>'+
           (englishMode?"Close":"收起")+'</button></div>';
         notes.append(copy);
-        const [replay,close]=$$("button",copy);
+        const [replay,close]=$$(".ex-actions button",copy);
+        const opener=$(".verse-open",copy);
+        if(opener)opener.onclick=e=>{
+          e.stopPropagation();
+          const panel=$("#verseSheet");
+          $("#verseTitle").textContent=englishMode?"Rui’an type-finding verse":"瑞安捡字诗";
+          $("#verseGuide").textContent=englishMode?"Find 玉 and 理 under 王, and 群 under 君.":"每字提示一格。玉、理看王字格，群看君字格。";
+          $("#verseClose").textContent=englishMode?"Close":"收起";
+          panel.showModal();
+        };
         replay.onclick=e=>{e.stopPropagation();describe(index);steps[index].focus({preventScroll:true})};
         close.onclick=()=>{describe(-1);steps[index].focus({preventScroll:true})};
         copy.inert=diagram===0;
@@ -4856,7 +5115,7 @@ syncEntryLabel();
       const languageButtons = $$(".language button[data-lang], .work-lang button");
       languageButtons.forEach(button => bindTypeAction(button,()=>{
         englishMode = button.dataset.lang === "en";
-        front.lang = englishMode ? "en" : "zh-CN";
+        front.lang = englishMode ? "en" : "zh-CN";if(state.phase==="results")displayRating();
         $("#homeFront").setAttribute("aria-label",englishMode?"Home":"首页");
         languageButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===button.dataset.lang)));
         $(".advance span").textContent=englishMode?"Scroll down":"向下滑动";
@@ -5095,7 +5354,7 @@ if(resumeName){enterWorkshop(resumeName);return}
           if(document.exitFullscreen) document.exitFullscreen().catch(()=>{});
           else document.webkitExitFullscreen?.();
         }
-        if (preview) endPreview();
+        
         clearTimeout(registrationTimer);
         clearTimeout(settleTimer);
         clearTimeout(state.resultsTimer);
@@ -5300,29 +5559,24 @@ if(!fullscreen())openView();
       const dayOpen=i=>Number.isSafeInteger(i)&&i>=0&&i<=state.unlocked;
       const dayDone=i=>i<state.unlocked;
       function drawDays(animate=true){
-        sliding=false;clearTimeout(slideTimer);
+        
+        cancelGlide();
         if(state.mode==="tutorial")return drawLessons();
         const en=englishMode;
         $("#atlasMode").textContent=en?"Challenge":"闯关模式";
         $("#atlasTitle").textContent=en?"Choose a day":"选择日子";
         $("#atlasExit").textContent=en?"Back":"返回";
-        $("#atlasGo").textContent=en?"Start":"开始";
+        dayScore();$("#atlasGo").textContent=en?"Start":"开始";
         if(!route.children.length)appendDays(chosenDay+16);
         const old=$('[aria-pressed="true"]',route);
         if(old&&old!==route.children[chosenDay])old.setAttribute("aria-pressed","false");
         const selected=route.children[chosenDay];
         selected.setAttribute("aria-pressed","true");
-        const x=selected.offsetLeft+(selected.offsetWidth-route.clientWidth)/2;
-        if(old && old!==selected && !reduced.matches){
-          const length=selected.offsetWidth-old.offsetWidth;
-          const sign=old.offsetLeft<selected.offsetLeft?1:-1;
-          const first=Math.min(old.offsetLeft,selected.offsetLeft),last=Math.max(old.offsetLeft,selected.offsetLeft);
-          for(const el of route.children){
-            if(el.offsetLeft>first && el.offsetLeft<=last)
-              el.animate([{translate:sign*length+"px 0"},{translate:"0 0"}],{duration:470,easing:"cubic-bezier(.22,.7,.22,1)"});
-          }
-        }
-        route.scrollTo({left:x,behavior:animate||reduced.matches?"instant":"smooth"});
+        const pitch=selected.querySelector(".file-tab").getBoundingClientRect().width;
+        const x=pitch*chosenDay;
+        const left=x;
+        if(Math.abs(left-route.scrollLeft)>.5)
+          route.scrollTo({left,behavior:animate||reduced.matches?"instant":"smooth"});
       }
       function appendDays(end){
         const fragment=document.createDocumentFragment();
@@ -5336,14 +5590,20 @@ if(!fullscreen())openView();
             const rows=text.length<=4?2:text.length<=9?3:text.length<=16?4:5;
             face.style.setProperty("--side",rows);
             const word=part("b","");for(const c of text)word.append(part("span","",c));word.lang="zh-CN";face.append(word);
+
+
           }
           if(dayDone(i))b.title=en?"Printed":"已印";
           const tab=part("span","file-tab");
           const label=part("span","",workText(dayName(i)));
           if(!en && label.textContent.length>5)label.style.fontSize="min(1em,calc(var(--height) * "+(.47/label.textContent.length)+"))";
-          tab.append(label);
+          tab.append(label);if(records[i])tab.append(scoreMarks(records[i]));
           b.append(face,tab);
-          b.onclick=()=>{if(!dayOpen(i))return;chosenDay=i;drawDays(false);$("button[aria-pressed=true]",route).focus({preventScroll:true})};
+          b.onclick=()=>{
+            if(!dayOpen(i))return;
+            if(i===chosenDay)return showDayHistory();
+            chosenDay=i;drawDays(false);b.focus({preventScroll:true});
+          };
           fragment.append(b);
         }
         route.append(fragment);
@@ -5355,24 +5615,22 @@ if(!fullscreen())openView();
       route.addEventListener("wheel",e=>{
         if(e.ctrlKey || !e.deltaY || Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
         e.preventDefault();
-        route.scrollLeft+=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?route.clientWidth:1);
+        const delta=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?route.clientWidth:1);
+        if(!wheelFrame)wheelGoal=route.scrollLeft;
+        wheelGoal=Math.max(0,Math.min(route.scrollWidth-route.clientWidth,wheelGoal+delta));
+        if(!wheelFrame)wheelFrame=requestAnimationFrame(glideDays);
       },{passive:false});
-      let dayDrag=null,slideTimer,sliding=false;
-      function settleFile(){
-        clearTimeout(slideTimer);
-        slideTimer=setTimeout(()=>{
-          if(!sliding||!atlas.open||dayDrag)return;
-          sliding=false;
-          const pitch=route.querySelector(".file-tab").getBoundingClientRect().width;
-          const next=Math.round(route.scrollLeft/pitch);
-          if(dayOpen(next)){chosenDay=next;drawDays(false)}
-        },165)
+      let dayDrag=null;
+      let wheelGoal=0,wheelFrame=0;
+      function cancelGlide(){cancelAnimationFrame(wheelFrame);wheelFrame=0}
+      function glideDays(){
+        const d=wheelGoal-route.scrollLeft;
+        if(reduced.matches||Math.abs(d)<3){route.scrollLeft=wheelGoal;wheelFrame=0;return}
+        route.scrollLeft+=d*.16;
+        wheelFrame=requestAnimationFrame(glideDays);
       }
-      route.addEventListener("scroll",()=>{if(sliding)settleFile()},{passive:true});
-      route.addEventListener("wheel",()=>{sliding=true;settleFile()},{passive:true});
-      route.addEventListener("touchmove",()=>{sliding=true;settleFile()},{passive:true});
-      atlas.addEventListener("close",()=>{sliding=false;clearTimeout(slideTimer)});
-
+      atlas.addEventListener("close",cancelGlide);
+      route.addEventListener("pointerdown",cancelGlide);
       route.addEventListener("pointerdown",e=>{
         if(e.pointerType!=="mouse"||e.button!==0)return;
         dayDrag={x:e.clientX,left:route.scrollLeft,id:e.pointerId};
@@ -5385,9 +5643,9 @@ if(!fullscreen())openView();
           route.setPointerCapture(e.pointerId);
           route.classList.add("dragging");
         }
-        sliding=true;route.scrollLeft=dayDrag.left+delta;
+        route.scrollLeft=dayDrag.left+delta;
       });
-      function stopDayDrag(){dayDrag=null;if(sliding)settleFile();route.classList.remove("dragging")}
+      function stopDayDrag(){dayDrag=null;route.classList.remove("dragging")}
       for(const ev of ["pointerup","pointercancel","lostpointercapture"])route.addEventListener(ev,stopDayDrag);
       atlas.addEventListener("close",stopDayDrag);
       const lessons=$("#lessons");
@@ -5486,6 +5744,7 @@ loadPractice(historySteps.find(s=>s.phase===cuePhases[i]));
 
       }
       function openDays(index){
+        hideDayHistory();
         const practice=state.mode==="tutorial";
         if(state.phase==="results")resetFollow();
         paintBackdrop();
@@ -5502,15 +5761,55 @@ loadPractice(historySteps.find(s=>s.phase===cuePhases[i]));
         if(opening){route.replaceChildren();atlas.showModal();}
         drawDays(opening);if(!practice)$("#atlasGo").focus({preventScroll:true});
       }
-      $("#atlasExit").onclick=()=>atlas.close();
+      function scoreMarks(n){
+ const icon=part("span","grain-stars","★".repeat(n));
+ icon.dataset.icons=icon.textContent;
+ return icon;
+}
+const historyPanel=$("#dayHistory");
+function hideDayHistory(){
+ historyPanel.hidden=true;atlas.classList.remove("view-history");
+}
+function backToDays(){
+ if(historyPanel.hidden)return atlas.close();
+ hideDayHistory();drawDays(true);
+ route.children[chosenDay]?.focus({preventScroll:true});
+}
+function showDayHistory(){
+ cancelGlide();
+ const en=englishMode,i=chosenDay,log=dayLogs[i],order=orderAt(i);
+ atlas.classList.add("view-history");historyPanel.hidden=false;
+ $("#atlasTitle").textContent=en?"Day "+(i+1):dayName(i);
+ historyPanel.replaceChildren(part("div","history-word",order.word));
+ const best=part("div","history-best",en?"Best time":"最佳用时");
+ if(log?.best||records[i])best.append(scoreMarks(log?.best?.count||records[i]));
+ best.append(part("strong","",log?.best?formatTime(log.best.actual+log.best.penalty):"—"));
+ historyPanel.append(best);
+ const table=part("div","history-table");
+ function line(values,cls){
+   const tr=part("div",cls);
+   for(const value of values)tr.append(part("span","",String(value)));
+   table.append(tr);
+ }
+ if(log?.recent.length){
+   line(en?["Recent","Time","Penalty"]:["最近记录","用时","扣时"],"history-head");
+   for(const run of log.recent)line([run.count?"★".repeat(run.count):en?"Timeout":"超时",formatTime(run.actual),(run.penalty?"−":"")+formatTime(run.penalty)],"history-run");
+ }else table.append(part("div","history-empty",records[i]?(en?"Only stars saved":"仅保留了星级"):(en?"No records yet":"暂无记录")));
+ historyPanel.append(table);
+ $("#atlasGo").focus({preventScroll:true});
+}
+$("#atlasExit").onclick=backToDays;
+atlas.addEventListener("cancel",e=>{if(!historyPanel.hidden){e.preventDefault();backToDays()}});
+atlas.addEventListener("close",hideDayHistory);
       $("#atlasGo").onclick=()=>{if(state.mode!=="challenge")return;
         if(!dayOpen(chosenDay))return;
         atlas.close();
         if(state.phase==="results")beginDay(chosenDay);
         else startChoice(chosenDay);
       };
-      window.addEventListener("resize",()=>{if(atlas.open)drawDays(false)});
+      window.addEventListener("resize",()=>{if(atlas.open&&historyPanel.hidden)drawDays(false)});
       atlas.addEventListener("keydown",e=>{
+        if(!historyPanel.hidden)return;
         if(state.mode==="tutorial"){
           if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
           e.preventDefault();
@@ -5583,14 +5882,14 @@ dayCollection=null;
       };
       // 转轮示意用少量样字演示两种检字方式。
       const modelWheels=[["东韵","江韵","支韵","微韵","鱼韵","真韵","阳韵","青韵"],Array(8).fill("杂字")];
-      const model=$(".sort-wheel"),disc=$(".sort-disc");
+      const guideWheels=$$(".sort-wheel").map((model,whichTray)=>{const disc=$(".sort-disc",model);
       let mode=0, angle=0, guideDrag=null;
       function drawDisc(which) {
         mode=which;
         angle=0;
         guideDrag=null;
         model.classList.remove("turning");
-        $$(".wheel-modes button").forEach((el,i)=>el.setAttribute("aria-pressed",String(i===mode)));
+        
         const ns="http://www.w3.org/2000/svg";
         const shape=(el,tag,attrs)=>{
           const node=document.createElementNS(ns,tag);
@@ -5613,9 +5912,9 @@ dayCollection=null;
         disc.style.transform="rotate("+angle+"deg)";
         const index=(Math.round(-angle/45)%8+8)%8;
         const title=modelWheels[mode][index];
-        $$(".sort-disc g").forEach((el,i)=>el.classList.toggle("current",index===i));
-        $(".sort-hub").textContent=title;
-        $("#wheelSample").textContent=title;
+        $$("g",disc).forEach((el,i)=>el.classList.toggle("current",index===i));
+        $(".sort-hub",model).textContent=title;
+        
         model.setAttribute("aria-valuenow",String(index+1));
         model.setAttribute("aria-valuetext",title);
       }
@@ -5652,13 +5951,13 @@ dayCollection=null;
         e.preventDefault();e.stopPropagation();
         turnDisc(angle+(["ArrowRight","ArrowUp"].includes(e.key)?-45:45));
       });
-      $$(".wheel-modes button").forEach((el,i)=>bindTypeAction(el,()=>drawDisc(i)));
+      return ()=>drawDisc(whichTray);});
       // 转轮分区只在归档时按需查看，返回后接着原来的进度。
       function showGuide() {
         if(state.phase!=="archive" || reviewIndex>=0 || letterDrag || !checkClock()) return;
         boxName.blur();
         pauseJob();
-        drawDisc(0);
+        guideWheels.forEach(reset=>reset());
         setPhase("guide");
         document.title="归盘　木活字的循环日常";
       }
@@ -5768,7 +6067,16 @@ dayCollection=null;
       const pickTongs=$("#pickTongs");
 bindTypeAction(pickTongs,()=>{
  if(state.phase!=="hunt"||reviewIndex>=0||!checkClock()||wheelDrag)return;
- hold(pickTongs);updateFoundUI();cueIdle(450);
+ hold(pickTongs);
+ if(state.found.length<targets().length&&spend(0)){
+  clearHuntHint();
+  for(const tile of $$(".hunt-tile.is-target:enabled",dom.wheelRotor)){
+   const {char,id}=tile.dataset;
+   if(!state.found.some(item=>item.char===char))state.found.push({char,id});
+  }
+  tone(540,.09,.018);
+ }
+ updateFoundUI();cueIdle(450);
 });
 function startHunt(){
         setPhase("hunt");renderWheel();updateFoundUI();remember("hunt","捡字");startTimer();
@@ -5946,7 +6254,7 @@ function startHunt(){
           block.addEventListener("click", () => {
             const found = state.found.find(item => item.char === char);
             if (found) recallFound(found);
-            else locateType(block);
+            else if(inTutorial())locateType(block);
           });
           block.className = "target-block";
           block.dataset.char = char;
@@ -5956,6 +6264,7 @@ function startHunt(){
         }));
       }
       function updateFoundUI() {
+ if(state.found.length===targets().length){$("#oneUse")?.remove();$("#sortQuick")?.remove()}else markQuick();
         const remaining = targets().filter(char => !state.found.some(item => item.char === char));
         $("#huntTitle").textContent = remaining.length ? (held===pickTongs?"转轮排字盘取字":"选取字模夹") : "已取齐";
         const saved=availableTypes();
@@ -5964,8 +6273,9 @@ function startHunt(){
         $$(".target-block", dom.wordRail).forEach(block => {
           block.classList.toggle("is-found", state.found.some(item => item.char === block.dataset.char));
           const pending=remaining.includes(block.dataset.char);
+          block.disabled=pending&&!inTutorial();
           block.firstElementChild.classList.toggle("wood-face",!pending);
-          block.setAttribute("aria-label",(englishMode?(pending?"Locate ":"Return "):(pending?"定位待取字":"撤回"))+block.dataset.char);
+          block.setAttribute("aria-label",block.disabled?block.dataset.char:(englishMode?(pending?"Locate ":"Return "):(pending?"定位待取字":"撤回"))+block.dataset.char);
         });
         $$(".hunt-tile.is-target", dom.wheelRotor).forEach(tile => {
           tile.classList.remove("is-picked");
@@ -6036,7 +6346,10 @@ clone.className="flying-type";
 const char = tile.dataset.char;
 if (!targets().includes(char) || state.found.some(item => item.char === char)) {
           state.errors += 1;
-          if(isTimed())state.deadline -= 4000;
+          if(isTimed()){
+            state.penaltyOverflow=Math.max(0,4-Math.max(0,state.deadline-Date.now())/1000);
+            state.deadline -= 4000;
+          }
           if (!checkClock()) return;
 
           clearTimeout(tile.wrongTimer);
@@ -6045,7 +6358,7 @@ if (!targets().includes(char) || state.found.some(item => item.char === char)) {
           tile.classList.add("is-wrong");
           tile.wrongTimer=setTimeout(() => tile.classList.remove("is-wrong"), 560);
           tone(98, .1, .022, "square");
-          toast(isTimed()?"取错字 扣 4 秒":"取错字 再试一次", true);
+          if(inTutorial())toast("取错字 再试一次", true);
 
           return;
         }
@@ -6071,6 +6384,7 @@ if (!targets().includes(char) || state.found.some(item => item.char === char)) {
       // 夹尖落在字块边缘时，吸附到最近一块。转动时不触发取字。
       let hovered = null;
       function highlight(tile) {
+        if(!inTutorial())tile=null;
         if (hovered === tile) return;
         hovered?.classList.remove("is-over");
         hovered = tile;
@@ -6103,7 +6417,7 @@ if (!targets().includes(char) || state.found.some(item => item.char === char)) {
         wheelDrag = { tile, id:event.pointerId, x:event.clientX, y:event.clientY,
           last:wheelAngleAt(event), moved:false, tolerance:event.pointerType === "touch" ? 12 : 7 };
         highlight(tile);
-        if(held===pickTongs)tile?.classList.add("is-held");
+        if(held===pickTongs && tile){tile.classList.add("is-held");startPinch(event)}
         dom.wheelZone.setPointerCapture(event.pointerId);
       });
       dom.wheelZone.addEventListener("pointermove", event => {
@@ -6122,7 +6436,44 @@ if (!targets().includes(char) || state.found.some(item => item.char === char)) {
         rotateHunt(state.wheelAngle+normalize(angle-drag.last));
         drag.last=angle;
       });
-      function endWheelDrag(event) {
+      
+let pinch=null;
+function clearPinch(){
+ if(!pinch)return;
+ clearTimeout(pinch.timer);pinch.icon.remove();pinch=null;
+ dom.app.classList.remove("pinching");
+}
+function startPinch(e){
+ clearPinch();
+ const icon=document.createElement("div");
+ icon.style.cssText="position:fixed;z-index:3000;pointer-events:none;width:54px;height:54px;left:-11px;top:-43px";
+ icon.innerHTML='<svg width="54" height="54" viewBox="0 0 54 54"><g transform="rotate(45 27 27)" fill="#777"><path d="M20 4L34 5L32 13H22Z"/><path class="jaw" d="M20 5L27 7L25 13L13 49H10Z"/><path class="jaw" d="M34 5L27 7L29 13L41 49H44Z"/></g></svg>';
+ document.body.append(icon);dom.app.classList.add("pinching");
+ icon.style.transform="translate("+e.clientX+"px,"+e.clientY+"px)";
+ pinch={id:e.pointerId,icon,start:performance.now()};
+ for(const [i,arm] of [...icon.querySelectorAll(".jaw")].entries()){
+  arm.style.transformOrigin="27px 8px";
+  arm.style.transition="transform 85ms ease-out";
+  arm.getBoundingClientRect();
+  arm.style.transform="rotate("+(i?16:-16)+"deg)";
+ }
+}
+window.addEventListener("pointermove",e=>{
+ if(!pinch||pinch.id!==e.pointerId)return;
+ if(wheelDrag?.moved){clearPinch();return}
+ pinch.icon.style.transform="translate("+e.clientX+"px,"+e.clientY+"px)";
+});
+window.addEventListener("pointerup",e=>{
+ if(!pinch||pinch.id!==e.pointerId)return;
+ const p=pinch;
+ p.timer=setTimeout(()=>{
+  for(const arm of p.icon.querySelectorAll(".jaw"))arm.style.transform="none";
+  p.timer=setTimeout(clearPinch,95);
+ },Math.max(0,110-performance.now()+p.start));
+},true);
+window.addEventListener("pointercancel",clearPinch,true);
+window.addEventListener("blur",clearPinch);
+function endWheelDrag(event) {
         if (wheelDrag?.id !== event.pointerId) return;
         const drag = wheelDrag;
         wheelDrag = null;
@@ -6213,7 +6564,7 @@ cell.style.setProperty(vertical?"--slackX":"--slackY",reverse?"-5%":"5%");
  });
 }
       function prepareTypeset(savedFrame) {
-$(".return-type",realLayout)?.remove();
+$$(".return-type",realLayout).forEach(el=>el.remove());
         trayPage=0;
         clearTimeout(state.resultsTimer);
         setPhase("typeset");
@@ -6240,6 +6591,7 @@ if(!formeSpec.fit)fitFrame(formeSpec,targets().length);
         updateTypeUI();
       }
       function renderLooseTypes() {
+        dom.looseTypes.parentElement.style.setProperty("--columns", Math.min(5,targets().length));
         dom.looseTypes.replaceChildren(...targets().map((char, index) => {
           const chip = document.createElement("button");
           chip.type = "button";
@@ -6256,7 +6608,7 @@ if(!formeSpec.fit)fitFrame(formeSpec,targets().length);
           const more=part("button","cycle-types","换一组");
           more.type="button";
           more.addEventListener("click",()=>{
-            if(preview || reviewIndex>=0 || typeDrag || settingDrag)return;
+            if(reviewIndex>=0 || typeDrag || settingDrag)return;
             trayPage++;
             updateTypeUI();
           });
@@ -6273,7 +6625,7 @@ if(!formeSpec.fit)fitFrame(formeSpec,targets().length);
         chip.addEventListener("blur",clear);
         chip.addEventListener("pointerdown",clear);
         chip.addEventListener("keydown",e=>{
-          if(state.phase!=="typeset" || preview || reviewIndex>=0 || chip.disabled || typeDrag || settingDrag)return;
+          if(state.phase!=="typeset" || reviewIndex>=0 || chip.disabled || typeDrag || settingDrag)return;
           const slots=$$(".type-slot",dom.typeGrid);
           if(e.key==="Escape")return clear();
           if(e.key.startsWith("Arrow")){
@@ -6334,6 +6686,11 @@ function markHeight(block){
  }
 }
 function lowType(grid){return $(".placed-type.is-low",grid)}
+function padBed(bed){
+ bed.classList.add("padded");
+ bed.disabled=true;
+ $(".placed-type",bed.parentElement).returnChip.disabled=false;
+}
 function liftType(block){
  const bed=part("button","paper-bed");
  bed.type="button";
@@ -6347,14 +6704,14 @@ function liftType(block){
  chip.dataset.char=block.dataset.char;
  chip.append(part("span","wood-face",block.dataset.char));
  chip.setAttribute("aria-label",workText("将字模拖回原位"));
- paperTool.before(chip);
+ chip.homeSlot=block.parentElement;
+ block.returnChip=chip;
+ dom.looseTypes.append(chip);
  chip.addEventListener("pointerdown",startTypeDrag);
  bindPlacementKeys(chip);
  bindTypeAction(bed,()=>{
-   if(state.phase!=="typeset" || preview || reviewIndex>=0 || !checkClock() || !need(paperTool))return;
-   bed.classList.add("padded");
-   bed.disabled=true;
-   chip.disabled=false;
+   if(state.phase!=="typeset" || reviewIndex>=0 || !checkClock() || !need(paperTool))return;
+   padBed(bed);
    tone(240,.08,.012);
    updateTypeUI();
  });
@@ -6365,7 +6722,7 @@ function liftType(block){
  }
 }
 function reseatType(block){
- $(".return-type",realLayout)?.remove();
+ block.returnChip?.remove();delete block.returnChip;
  $(".paper-bed",block.parentElement)?.remove();
  block.classList.remove("is-lifted");
         block.disabled = true;
@@ -6377,7 +6734,7 @@ function reseatType(block){
         updateTypeUI();
       }
       function putBlank(slot) {
-        if(state.phase!=="typeset" || reviewIndex>=0 || preview || supply.hidden ||
+        if(state.phase!=="typeset" || reviewIndex>=0 || supply.disabled ||
             !emptySlots(dom.typeGrid).includes(slot) || !checkClock()) return;
         fillRun(blankRuns(dom.typeGrid).find(run=>run.includes(slot)));
         tone(210,.045,.012,"triangle");
@@ -6388,7 +6745,7 @@ function reseatType(block){
         const chip = event.currentTarget;
 
         hideToolTip();
-        if (chip.disabled || reviewIndex>=0 || preview || settingDrag || hand) return;
+        if (chip.disabled || reviewIndex>=0 || settingDrag || hand) return;
         dom.toast.classList.remove("is-visible");
         event.preventDefault();
         const ghost = document.createElement("div");
@@ -6411,7 +6768,7 @@ function reseatType(block){
         const hit=slotAt(event);
         const run=drag.chip===supply?blankRuns(dom.typeGrid)[0]:null;
         for(const slot of $$(".type-slot",dom.typeGrid)){
-const ok=drag.chip.classList.contains("return-type") ? hit===slot && slot.querySelector(".paper-bed.padded") : run ? run.includes(hit)&&slot===run[0] : hit===slot && (state.freeWord ? slot.classList.contains("free-open") : slot.classList.contains("is-next") && slot.dataset.guide===drag.chip.dataset.char);
+const ok=drag.chip.classList.contains("return-type") ? hit===slot && slot===drag.chip.homeSlot && slot.querySelector(".paper-bed.padded") : run ? run.includes(hit)&&slot===run[0] : hit===slot && (state.freeWord ? slot.classList.contains("free-open") : slot.classList.contains("is-next") && slot.dataset.guide===drag.chip.dataset.char);
           slot.classList.toggle("is-hover",!!ok);
         }
       }
@@ -6430,9 +6787,9 @@ const ok=drag.chip.classList.contains("return-type") ? hit===slot && slot.queryS
         tryPosition(chip,slotAt(event));
       }
       function tryPosition(chip,slot){
-        if(chip.disabled || state.phase!=="typeset" || !state.bigBambooDone || preview || reviewIndex>=0 || !checkClock())return;
+        if(chip.disabled || state.phase!=="typeset" || !state.bigBambooDone || reviewIndex>=0 || !checkClock())return;
 if(chip.classList.contains("return-type")){
- if(!slot?.querySelector(".paper-bed.padded"))return wrongDrop(chip,"将字模拖回原位");
+ if(slot!==chip.homeSlot || !slot?.querySelector(".paper-bed.padded"))return wrongDrop(chip,"将字模拖回原位");
  return reseatType($(".placed-type.is-lifted",slot));
 }
         if(chip===supply){
@@ -6496,9 +6853,9 @@ markHeight(block);
           more.hidden=total-i<=5;
           trayPage=more.hidden ? 0 : trayPage%Math.ceil((total-i)/4);
         }
-        $$(".loose-type",dom.looseTypes).forEach(chip=>{
+        $$(".loose-type:not(.return-type)",dom.looseTypes).forEach(chip=>{
           chip.disabled=!state.bigBambooDone || chip.classList.contains("is-placed");
-          chip.hidden=total>5 && (chip.disabled || (more && !more.hidden
+          chip.hidden=total>5 && (chip.classList.contains("is-placed") || (more && !more.hidden
             ? Math.floor(visibleChips++/4)!==trayPage : ++visibleChips>5));
           chip.classList.toggle("is-next",!state.freeWord && !chip.disabled && !chip.hidden && chip.dataset.char===next);
         });
@@ -6510,11 +6867,12 @@ for(const el of crooked){
  el.disabled=!squaring;
  el.setAttribute("aria-label",(squaring?workText("扶正字模"):"")+el.dataset.char);
 }
-        supply.hidden=!filling;
-        dom.looseTypes.hidden=!state.bigBambooDone || i===total;
+        supply.hidden=false;supply.disabled=!filling;
+        supply.setAttribute("aria-label",workText("空白字模"));$(".blank-count",supply).textContent=workText("空白字模");
+        dom.looseTypes.hidden=(i===total && !$(".return-type",dom.looseTypes));
         if(filling) {
           const runs=blankRuns(dom.typeGrid);
-          $(".blank-count",supply).textContent="填空木块　"+runs.length;
+          supply.setAttribute("aria-label",workText("空白字模")+" ×"+runs.length);
           for(const run of runs.slice(0,1)){
             const slot=run[0];
             if($(".blank-target",slot)) continue;
@@ -6528,11 +6886,11 @@ for(const el of crooked){
         const ready=i===total && !squaring && !filling;
 const lowBlocks=$$(".placed-type.is-low",dom.typeGrid);
 const straight=ready && !lowBlocks.length;
-const bed=$(".paper-bed",dom.typeGrid);
-const padded=bed?.classList.contains("padded");
+const bed=$(".paper-bed:not(.padded)",dom.typeGrid);
+const padded=!bed && !!$(".paper-bed.padded",dom.typeGrid);
 for(const block of lowBlocks){
  if(block.classList.contains("is-crooked"))continue;
- block.disabled=!ready || !!bed;
+ block.disabled=!ready || block.classList.contains("is-lifted");
 
 
  block.setAttribute("aria-label",workText("取出偏低的字模")+block.dataset.char);
@@ -6554,8 +6912,8 @@ else if(!straight)dom.typeNote.textContent=padded?"将字模拖回原位":"取�
         else if(!state.fixed) dom.typeNote.textContent=openWood===formeSpec.fit.gaps.length?"拖动木楔 锁紧框边":"拖入另一枚木楔";
         else dom.typeNote.textContent = "核对字序";
         const key=!state.bigBambooDone?"strips":next?"place":squaring?"square":filling?"fill":!straight?"level":"lock";
-paperTool.hidden=key!=="level" || !bed || padded;
-const currentTool=({strips:dom.bigBamboo,level:paperTool.hidden?null:paperTool,lock:state.fixed?null:dom.lockWood})[key];
+paperTool.hidden=false;paperTool.disabled=key!=="level" || !bed || padded;
+const currentTool=({strips:dom.bigBamboo,level:paperTool.disabled?null:paperTool,lock:state.fixed?null:dom.lockWood})[key];
         if(held!==currentTool)hold(null);
         if(currentTool) {
           const prompts={strips:["先选竹片","沿虚线放入竹片"],level:["选取垫纸","在空位垫纸"],lock:["选取木楔","楔紧松动处"]};
@@ -6566,10 +6924,10 @@ const currentTool=({strips:dom.bigBamboo,level:paperTool.hidden?null:paperTool,l
       bindTypeActionLater();
       function bindTypeActionLater(){
         bindTypeAction($("#undoFree"),()=>{
-          if(!state.freeWord || state.phase!=="typeset" || preview || reviewIndex>=0 || $("#undoFree").hidden || typeDrag || settingDrag) return;
+          if(!state.freeWord || state.phase!=="typeset" || reviewIndex>=0 || $("#undoFree").hidden || typeDrag || settingDrag) return;
           const last=state.placedOrder.pop();
-$(".return-type",realLayout)?.remove();
-$(".paper-bed",dom.typeGrid)?.remove();
+$$(".return-type",realLayout).forEach(el=>el.remove());
+()=>'$$(".paper-bed",dom.typeGrid).forEach(el=>el.remove());'
           for(const el of $$(".blank-type,.blank-target,.setting-target.wood",dom.typeGrid)) el.remove();
 for(const cell of $$(".type-slot",dom.typeGrid))cell.classList.remove("play-x","play-y");
           for(const el of $$(".placed-type",dom.typeGrid)) if(el.dataset.index===last) el.remove();
@@ -6626,7 +6984,7 @@ if(!bamboo)refreshSlack(grid);
         return left;
       }
       function placeStrip(tool,target) {
-        if (state.phase!=="typeset" || reviewIndex>=0 || tool.disabled || held!==tool || preview || !target || !checkClock()) return;
+        if (state.phase!=="typeset" || reviewIndex>=0 || tool.disabled || held!==tool || !target || !checkClock()) return;
         const bamboo = tool===dom.bigBamboo;
         if (!emptyTargets(dom.typeGrid,bamboo?"bamboo":"wood").includes(target)) return;
         const left=fillTarget(dom.typeGrid,target);
@@ -6657,7 +7015,7 @@ if(!bamboo)refreshSlack(grid);
       for (const tool of [dom.bigBamboo,dom.lockWood]) {
 const kind=tool===dom.bigBamboo ? "bamboo" : "wood";
 tool.addEventListener("keydown",event=>{
-          if (tool.disabled || preview || settingDrag || held!==tool) return;
+          if (tool.disabled || settingDrag || held!==tool) return;
           const places=emptyTargets(dom.typeGrid,kind).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left);
           const index=places.findIndex(t=>t.classList.contains("is-near"));
           if (event.key.startsWith("Arrow") && places.length) {
@@ -6678,7 +7036,7 @@ tool.addEventListener("keydown",event=>{
 
       function straighten(block) {
         if (!block || block.disabled || state.phase !== "typeset" || !state.bigBambooDone || state.fixed) return;
-        if(preview || reviewIndex>=0 || !checkClock())return;
+        if(reviewIndex>=0 || !checkClock())return;
         if(block.classList.contains("is-crooked")){
           squareType(block);
           tone(245,.07,.012);
@@ -6693,8 +7051,9 @@ if(block.classList.contains("is-low"))liftType(block);
       }
       let hand = null;
       dom.typeGrid.addEventListener("pointerdown",event=>{
+if(event.target.closest(".paper-bed"))return;
 const squaring=!!$(".placed-type.is-crooked:enabled",dom.typeGrid);
-        if (state.phase !== "typeset" || (!squaring && !$(".placed-type.is-low:enabled",dom.typeGrid)) || state.fixed || preview || reviewIndex>=0 || typeDrag || settingDrag ||
+        if (state.phase !== "typeset" || (!squaring && !$(".placed-type.is-low:enabled",dom.typeGrid)) || state.fixed || reviewIndex>=0 || typeDrag || settingDrag ||
             !event.isPrimary || event.button !== 0 || hand) return;
         hand = {id:event.pointerId,x:event.clientX,y:event.clientY,squaring};
         dom.typeGrid.setPointerCapture(event.pointerId);
@@ -6746,191 +7105,28 @@ const squaring=!!$(".placed-type.is-crooked:enabled",dom.typeGrid);
         });
       }
       bindTypeAction(dom.toPrint,()=>{
-        if (state.phase==="typeset" && state.fixed && !preview && checkClock()) preparePrint();
+        if (state.phase==="typeset" && state.fixed && checkClock()) preparePrint();
       });
 
-      // 复制一套独立的版框进行演示，保留玩家尚未完成的版面。
       const realLayout=$(".typeset .type-layout");
-      let preview=null;
-      function endPreview() {
-        if (!preview) return;
-        const demo=preview;
-        preview=null;
-        updateReplayBar();
-        demo.cancel.abort();
-        demo.layout.remove();
-        realLayout.hidden=false;
-        if (demo.running && state.phase==="typeset") {
-          state.deadline=Date.now()+demo.remaining*1000;
-          state.timerId=setInterval(checkClock,100);
-          checkClock();
-        }
-        $("#demoButton").focus({preventScroll:true});
-      }
-      async function showPreview() {
-        if (!inTutorial() || preview || state.phase!=="typeset" || typeDrag || hand || settingDrag || !checkClock()) return;
-        const layout=realLayout.cloneNode(true);
-        const demo={layout,cancel:new AbortController(),running:!!state.timerId,remaining:state.timeLeft};
-        preview=demo;
-        updateReplayBar();
-        stopTimer();
-        const {signal}=demo.cancel;
-        const grid=$(".type-grid",layout),stage=$(".type-stage",layout),note=$(".type-note",layout);
-$(".return-type",layout)?.remove();
-const demoPaper=$("#paperTool",layout);
-demoPaper.hidden=true;
-        const tools=$$(".tool",layout),chips=$$(".loose-type",layout),slots=$$(".type-slot",grid);
-        const again=$(".demo-toggle",layout);
-        $(".undo-free",layout).hidden=true;
-        for(const node of $$("[id]",layout)) node.removeAttribute("id");
-        layout.classList.add("is-demonstrating");
-        stage.className="type-stage";
-        const blanks=$(".blank-supply",layout), tray=$(".loose-types",layout);
-        tray.querySelector(".cycle-types")?.remove();
-        blanks.hidden=true; blanks.inert=true; tray.hidden=false;
-        grid.replaceChildren(...slots);
-        for(const slot of slots) { slot.replaceChildren();slot.className="type-slot"; }
-        for(const [i,chip] of chips.entries()) {chip.className="loose-type";chip.disabled=false;chip.hidden=i>=5;}
-        $(".pick-tool",layout).hidden=true;
-        for(const tool of tools) {tool.disabled=true;tool.classList.remove("is-dragging");}
-        syncSamples(tools[0],formeSpec.seams.length);
-        syncSamples(tools[1],formeSpec.fit.gaps.length);
-        $(".type-actions .button",layout).disabled=true;
-        for(const el of [stage,$(".tool-row",layout),$(".loose-types",layout)]) el.inert=true;
-        again.textContent="退出演示";
-        bindTypeAction(again,endPreview);
-        realLayout.hidden=true;
-        realLayout.after(layout);
-        again.focus({preventScroll:true});
-        function play(element,frames,ms) {
-          signal.throwIfAborted();
-          const anim=element.animate(frames,{duration:ms,easing:"cubic-bezier(.25,.65,.32,1)",fill:"forwards"});
-          const cancel=()=>anim.cancel();
-          signal.addEventListener("abort",cancel,{once:true});
-          return anim.finished.finally(()=>signal.removeEventListener("abort",cancel));
-        }
-        function wait(ms) {
-          return play(note,[{opacity:1},{opacity:1}],ms);
-        }
-        async function showMove(source,target,kind) {
-          signal.throwIfAborted();
-          const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
-          const mover=document.createElement("span");
-          mover.className="demo-mover "+kind;
-          if(kind==="wood")mover.dataset.edge=target.dataset.edge;
-          const letter=kind==="demo-type";
-          if(letter)mover.append(part("span","wood-face",source.textContent));
-          const width=b.width*(letter ? .76 : 1),height=b.height*(letter ? .76 : 1);
-          Object.assign(mover.style,{left:(b.left+(b.width-width)/2)+"px",top:(b.top+(b.height-height)/2)+"px",
-            width:width+"px",height:height+"px",fontSize:width*.6+"px"});
-          layout.append(mover);
-          const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2;
-          const from="translate("+x+"px,"+y+"px) scale("+a.width/width+","+a.height/height+")";
-          await play(mover,reduced.matches ? [{opacity:.3},{opacity:1}] :
-            [{transform:from},{transform:"translate(0,0) scale(1,1)"}],kind==="blank-move" ? 315 : letter ? 660 : 900);
-          mover.remove();
-        }
-        try {
-          tray.hidden=true;
-          note.textContent="选取竹片 点按竖缝";
-          await showStrips("bamboo",tools[0]);
-          tray.hidden=false;
-          note.textContent=state.freeWord?"任选字模 拖入任意空格":"从左列开始 自上而下排字";
-          await wait(450);
-          for(const [i,chip] of chips.entries()) {
-            const slot=slots[formeSpec.order[i]];
-            if(!state.freeWord && i===formeSpec.rows) note.textContent="左列排满 向右接排";
-            slot.classList.add("is-next");
-            slot.dataset.guide=chip.textContent;
-            await showMove(chip,slot,"demo-type");
-            slot.classList.remove("is-next");
-            chip.classList.add("is-placed");
-            if(chips.length>5){chip.hidden=true;if(chips[i+5])chips[i+5].hidden=false;}
-            const block=document.createElement("span");
-            block.className="placed-type";
-block.dataset.index=chip.dataset.index;markHeight(block);
-            tiltType(block,i);
-            block.append(part("span","wood-face",chip.textContent));
-            slot.append(block);
-            await wait(140);
-          }
-          tray.hidden=true;
-          const runs=blankRuns(grid);
-          if(runs.length){
-            note.textContent="用顶木或夹条填实空位";
-            blanks.hidden=false;
-            for(const [index,run] of runs.entries()){
-              $(".blank-count",blanks).textContent="填空木块　"+(runs.length-index);
-              await showMove($(".blank-sample",blanks),run[0],"blank-move");
-              fillRun(run);
-            }
-            blanks.hidden=true;
-          }
-          note.textContent="点按或滑过歪斜的字模 逐枚扶正";
-          await wait(450);
-          for(const idx of formeSpec.order){
-            squareType($(".placed-type",slots[idx]));
-            await wait(270);
-          }
-          async function animateTap(el){
- el.animate([{opacity:1},{opacity:.3},{opacity:1}],{duration:430});await wait(450);
-}
-async function showStrips(kind,tool) {
-            makeTargets(grid,kind);
-            syncSamples(tool,emptyTargets(grid,kind).length);
-            tool.disabled=false;
-await animateTap(tool);
-            const guides=emptyTargets(grid,kind);
-            for(const guide of guides) {
-              const sample=$(".tool-sample i:not(.used):not([hidden])",tool);
-              guide.classList.add("is-near");
-              await animateTap(guide);
-              const left=fillTarget(grid,guide);
-              syncSamples(tool,left);
-              await wait(230);
-            }
-            tool.disabled=true;
-          }
-while(lowType(grid)){
-note.textContent="取出偏低的字模";
-const block=lowType(grid),slot=block.parentElement;
-const sample=part("span","loose-type return-type",block.textContent);
-demoPaper.before(sample);
-sample.style.visibility="hidden";
-await wait(550);
-block.classList.add("is-lifted");
-await showMove(block,sample,"demo-type");
-sample.style.visibility="";
-note.textContent="在空位垫纸";
-const bed=part("span","paper-bed");
-slot.append(bed);
-demoPaper.hidden=false;
-await animateTap(demoPaper);await animateTap(bed);
-bed.classList.add("padded");
-demoPaper.hidden=true;
-note.textContent="将字模拖回原位";
-await wait(550);
-await showMove(sample,slot,"demo-type");
-sample.remove();bed.remove();
-block.classList.remove("is-low","is-lifted");
-block.classList.add("is-aligned");
-await wait(450);
-}
-          note.textContent="选取木楔 点按松动处";
-          await showStrips("wood",tools[1]);
-          note.textContent="固定完成 接下来就可以印刷了";
-          await wait(1150);
-        } catch(error) {
-          if (!signal.aborted) console.error(error);
-        } finally {
-          if(preview===demo) endPreview();
-        }
-      }
-      bindTypeAction($("#demoButton"),showPreview);
-      document.addEventListener("keydown",e=>{if(preview && e.key==="Escape") endPreview();});
-
       // 印刷：研墨、刷墨、覆纸、摩擦、翻正。
       let inkDrag = null;
+      const inkFollower=part("span","");
+      inkFollower.id="inkFollower";
+      inkFollower.setAttribute("aria-hidden","true");
+      dom.inkOverlay.append(inkFollower);
+      function followInk(e){
+        if(held!==inkTool||state.phase!=="print"||reviewIndex>=0||dom.inkstone.classList.contains("is-complete"))return;
+        const r=dom.inkOverlay.getBoundingClientRect();
+        inkFollower.style.left=(e.clientX-r.left)+"px";
+        inkFollower.style.top=(e.clientY-r.top)+"px";
+        inkFollower.classList.add("tracking");
+        inkFollower.classList.toggle("grinding",!!inkDrag);
+      }
+      function hideInk(){inkFollower.className=""}
+      dom.inkstone.addEventListener("pointerenter",followInk);
+      dom.inkstone.addEventListener("pointerleave",()=>{if(!inkDrag)hideInk()});
+      window.addEventListener("blur",()=>{inkDrag=null;hideInk()});
       let inkDelay=0;
       let inkLastAngle = 0;
       let inkTurns = 0;
@@ -6943,10 +7139,24 @@ await wait(450);
       function cueIdle(delay=1450){
         clearTimeout(cueTimer);
         cueNode?.remove();cueNode=null;
-        if(!cuePressed && inTutorial() && !document.hidden)
+        if(!cuePressed && !inTutorial() && !document.hidden && ["hunt","typeset","print","teardown","archive"].includes(state.phase)){
+ cueTimer=setTimeout(nudge,4200);return;
+}
+if(!cuePressed && inTutorial() && !document.hidden)
           cueTimer=setTimeout(showGesture,delay);
       }
-      function visibleCue(selector){
+      function nudge(){
+ if(state.phase==="hunt")return;
+ if(cuePressed||document.hidden||reviewIndex>=0||inTutorial()||document.querySelector("dialog[open]"))return;
+ const [target]=guidance()||[];
+ if(target && target.isConnected && !target.closest("[hidden],[inert]")){
+   const frames=reduced.matches?[{filter:"brightness(.78)"},{filter:"none"}]:
+   [{translate:"0 0",filter:"brightness(1)"},{translate:"0 -4px",filter:"brightness(.7)",offset:.38},{translate:"0 0",filter:"brightness(1)"}];
+   target.animate(frames,{duration:620,easing:"ease-in-out"});
+ }
+ if(["hunt","typeset","print","teardown","archive"].includes(state.phase))cueTimer=setTimeout(nudge,7200);
+}
+function visibleCue(selector){
         for(const el of document.querySelectorAll(selector)){
           if(el.closest("[inert],[hidden],.recalled") || el.disabled)continue;
           const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
@@ -6973,14 +7183,14 @@ if(held!==pickTongs)return [pickTongs];
         }
         if(state.phase==="typeset"){
           if(held){
-            const mark={bigBamboo:".setting-target.bamboo:not(.filled)",lockWood:".setting-target.wood:not(.filled)",paperTool:".paper-bed"}[held.id];
+            const mark={bigBamboo:".setting-target.bamboo:not(.filled)",lockWood:".setting-target.wood:not(.filled)",paperTool:".paper-bed:not(.padded)"}[held.id];
             if(mark)return [find("#typeGrid "+mark),"place"];
           }
-if(!supply.hidden)return [find("#blankSupply .blank-sample"),"drag",find("#typeGrid .blank-target")];
-          const tool=find("#bigBamboo:enabled,#lockWood:enabled,#paperTool:not([hidden]),#toPrint:enabled");
+if(!supply.disabled)return [find("#blankSupply .blank-sample"),"drag",find("#typeGrid .blank-target")];
+          const tool=find("#bigBamboo:enabled,#lockWood:enabled,#paperTool:enabled:not([hidden]),#toPrint:enabled");
           if(tool)return [tool];
 const returning=find(".return-type:enabled");
-if(returning)return [returning,"drag",find("#typeGrid .paper-bed")];
+if(returning)return [returning,"drag",returning.homeSlot?.querySelector(".paper-bed")];
 const low=find("#typeGrid .is-low.is-upright:enabled");
 if(low)return [low];
           const chip=find(state.freeWord?"#looseTypes .loose-type:enabled":"#looseTypes .loose-type.is-next");
@@ -6998,7 +7208,8 @@ if(["rub","brush"].includes(state.printMode)){
         if(state.phase==="teardown" && care){
 
           if(care.step===5)return [];
-          if(held!==careTool)return [careTool];
+          if(care.step<2)return [find("#careBoard .extract:enabled"),"pull"];
+if(held!==careTool)return [careTool];
 if(care.step>=3)return [find("#careBoard .washable:enabled"),"sweep"];
           const el=find("#careBoard button:enabled");
           return [el,"place"];
@@ -7017,7 +7228,8 @@ function reviewGesture(){
  const key=historySteps[reviewIndex]?.key;
  if(key==="place")return [find(".loose-type.is-next"),"drag",find(".type-slot.is-next")];
  if(key==="fill")return [find(".blank-sample"),"drag",find(".blank-target")];
- if(["care0","care1","care2"].includes(key))return [find(".care-tool")];
+ if(key==="care0"||key==="care1")return [find(".extract:enabled"),"pull"];
+if(key==="care2")return [find(".care-tool")];
  const target={
    hunt:"[data-recall=pickTongs]",strips:".bamboo-tool",square:".is-crooked",level:".placed-type.is-low",
    lock:".wood-tool",ink:"[data-recall=inkTool]",brush:"[data-recall=chooseLower]",rub:"[data-recall=chooseSheet]",
@@ -7030,7 +7242,7 @@ function reviewGesture(){
         cueNode?.remove();cueNode=null;
         if(!inTutorial())return;
         cueTimer=setTimeout(showGesture,5350);
-        if(cuePressed||preview||turnFrame||document.querySelector("dialog[open]")||document.hidden)return;
+        if(cuePressed||turnFrame||document.querySelector("dialog[open]")||document.hidden)return;
         const [from,kind="tap",to]=reviewIndex>=0?reviewGesture():guidance();
         if(!from||!from.isConnected||(kind==="drag"&&!to))return;
         const r=from.getBoundingClientRect();
@@ -7049,8 +7261,8 @@ function reviewGesture(){
         hint.append(moving);
         moving.append(dot);
         let dx=0,dy=0;
-        if(from.matches(".hunt-tile,.extract,.taking")){
-moving.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54"><path fill="#858585" transform="rotate(45 27 27)" d="M20 4L34 5L44 49H39L29 13H25L15 49H10Z"/></svg>';
+        if(from.matches(".hunt-tile,.taking")){
+moving.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54"><path fill="#858585" transform="rotate(45 27 27)" d="M20 4L34 5L44 49H41L29 13H25L13 49H10Z"/></svg>';
 moving.firstElementChild.style.cssText="position:absolute;left:-11px;top:-43px";
         }else if(kind==="drag"){
           const b=to.getBoundingClientRect();
@@ -7113,6 +7325,7 @@ paperTool:'<path d="M5 2L26 3L27 31L21 30H6Z" fill="#aaa"/>',
         const image='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" color="#666" fill="#777" stroke="white" stroke-width="1">'+art+'</svg>';
         return image;}
 function hold(button){
+        if(button!==inkTool)hideInk();
         if(held===button)return;
         hideToolTip();
         if(held)held.setAttribute("aria-pressed","false");
@@ -7123,7 +7336,16 @@ function hold(button){
         button.setAttribute("aria-pressed","true");
         dom.app.dataset.held=button.id;
         if(button===pickTongs || (button===careTool && care.step<3)){
- dom.app.style.setProperty("--tool-pointer",'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54"><path fill="#777" transform="rotate(45 27 27)" d="M20 4L34 5L44 49H39L29 13H25L15 49H10Z"/></svg>')+'") 11 43,pointer');
+ dom.app.style.setProperty("--tool-pointer",'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54"><path fill="#777" transform="rotate(45 27 27)" d="M20 4L34 5L44 49H41L29 13H25L13 49H10Z"/></svg>')+'") 11 43,pointer');
+ return;
+}
+if(button===inkTool){
+ const pointer=size=>{
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 48 48"><rect x="3" y="17" width="42" height="14" transform="rotate(-22 24 24)" fill="#555"/></svg>';
+   return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'") '+size/2+' '+size/2+', crosshair';
+ };
+ dom.app.style.setProperty("--tool-pointer",pointer(44));
+
  return;
 }
 const image=gestureTool(button);
@@ -7135,14 +7357,27 @@ dom.app.style.setProperty("--tool-pointer",'url("data:image/svg+xml,'+encodeURIC
         return false;
       }
       function chooseSetting(button) {
-        if(state.phase!=="typeset" || preview || reviewIndex>=0 || button.disabled || button.hidden || !checkClock())return;
+        if(state.phase!=="typeset" || reviewIndex>=0 || button.disabled || button.hidden || !checkClock())return;
         hold(button); updateTypeUI();
       }
       for(const button of [dom.bigBamboo,dom.lockWood,paperTool]){
-        bindTypeAction(button,()=>{if(held!==button)chooseSetting(button)});
+        bindTypeAction(button,()=>{
+   if(held!==button)chooseSetting(button);
+   if(held!==button||state.phase!=="typeset"||!armedPhase||!checkClock())return;
+   if(button===paperTool){
+     const bed=$(".paper-bed:not(.padded)",dom.typeGrid);
+     if(bed&&useSortedTool()){
+       for(const target of $$(".paper-bed:not(.padded)",dom.typeGrid))padBed(target);
+       tone(240,.08,.012);updateTypeUI();
+     }
+   }else{
+     const slots=emptyTargets(dom.typeGrid,button===dom.bigBamboo?"bamboo":"wood");
+     if(slots.length&&useSortedTool())for(const slot of slots)placeStrip(button,slot);
+   }
+ });
       }
       dom.typeStage.addEventListener("pointerdown",e=>{
-        if(state.phase!=="typeset" || preview || reviewIndex>=0 || !e.isPrimary || e.button!==0 || settingDrag || typeDrag || hand)return;
+        if(state.phase!=="typeset" || reviewIndex>=0 || !e.isPrimary || e.button!==0 || settingDrag || typeDrag || hand)return;
         const tool=!dom.bigBamboo.disabled?dom.bigBamboo:!dom.lockWood.disabled?dom.lockWood:null;
         if(!tool || !need(tool))return;
         e.preventDefault();
@@ -7152,8 +7387,8 @@ dom.app.style.setProperty("--tool-pointer",'url("data:image/svg+xml,'+encodeURIC
         else wrongDrop(tool,tool===dom.lockWood?"这里已稳 请找松动处":"位置错误 请对准虚线");
       });
       bindTypeAction(inkTool,()=>{
-        if(state.phase!=="print" || reviewIndex>=0 || inkTool.hidden || !checkClock())return;
-        hold(inkTool);
+        if(state.phase!=="print" || reviewIndex>=0 || inkTool.disabled || !checkClock())return;
+        hold(inkTool);if(!dom.inkstone.classList.contains("is-complete")&&spend(2)){finishInk();return}
         dom.printInstruction.textContent="顺时针研墨三圈";
       });
       function waitForBrush(rub){cueIdle();
@@ -7167,8 +7402,16 @@ dom.printTable.classList.remove("is-cover");
         updatePrintMeter(0,rub?"刷印":"着墨");
       }
       function chooseCare(){
-        if(!care||state.phase!=="teardown"||reviewIndex>=0||care.step>=5||!checkClock())return;
+        if(!care||state.phase!=="teardown"||reviewIndex>=0||care.step<2||care.step>=5||!checkClock())return;
         hold(careTool);
+ const step=care.step;
+ if((step===2&&spend(0))||([3,4].includes(step)&&spend(1))){
+   for(const tile of $$("button:enabled",board)){
+     if(care.step!==step||state.phase!=="teardown")break;
+     applyCare(tile);
+   }
+   return;
+ }
         refreshCare();
       }
 
@@ -7177,7 +7420,7 @@ dom.printTable.classList.remove("is-cover");
 const sheetTool=$("#chooseSheet");
 bindTypeAction(sheetTool,()=>{
  if(sheetTool.disabled||state.phase!=="print"||reviewIndex>=0||!checkClock())return;
- hold(sheetTool);
+ hold(sheetTool);if(spend(2)){laySheet();return}
 dom.printInstruction.textContent="点按板框覆纸";cueIdle(450);
 });
 function laySheet(){
@@ -7194,6 +7437,7 @@ dom.printTable.addEventListener("keydown",e=>{
  if(state.printMode==="sheet" && ["Enter"," "].includes(e.key)){e.preventDefault();laySheet()}
 });
 function useBrush(kind) {
+ markQuick();
         dom.printTable.tabIndex=state.printMode==="sheet"?0:-1;
 if (kind) dom.printTable.dataset.tool=kind;
         else delete dom.printTable.dataset.tool;
@@ -7205,8 +7449,21 @@ if (kind) dom.printTable.dataset.tool=kind;
 sheetTool.disabled=!!kind||state.printMode!=="sheet";
         upperTool.disabled=!!kind || state.printMode!=="inked";
       }
-      bindTypeAction(lowerTool,()=>{ if(!lowerTool.disabled) startBrush(); });
-      bindTypeAction(upperTool,()=>{ if(!upperTool.disabled) coverPaper(); });
+      function runBrush(rub){
+ if(state.phase!=="print"||reviewIndex>=0||(rub?upperTool:lowerTool).disabled||!checkClock())return;
+ if(rub)coverPaper();else startBrush();
+ if(!spend(2))return;
+ for(const el of $$(".print-char",dom.printWord)){
+  el.dataset.coverage=1;el.style.setProperty(rub?"--transfer":"--inked",1);
+ }
+ if(rub){state.rubProgress=100;revealPrint()}
+ else{
+   state.brushProgress=100;dom.printTable.style.setProperty("--inked","1");updateMark();
+   waitForBrush(true);remember("rub","覆纸印刷");
+ }
+}
+bindTypeAction(lowerTool,()=>runBrush(false));
+      bindTypeAction(upperTool,()=>runBrush(true));
       function positionBrush(point) {
         const isRub=state.printMode==="rub";
         const left=clamp(point.x/point.rect.width,isRub ? .14:.115,isRub ? .86:.885);
@@ -7236,7 +7493,6 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
         state.rubTravel = 0;
         dom.printTable.classList.remove("is-working", "is-cover", "is-revealed");
         dom.printTable.style.setProperty("--inked", "0");
-        dom.printStamp.textContent = `${state.artisan || "谱师"} 印`;
         dom.printInstruction.textContent = "按住墨锭 顺时针研磨三圈";
         dom.printMeterName.textContent = "研磨进度";
         dom.printMainButton.textContent = "开始研墨";
@@ -7245,7 +7501,7 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
         renderPrintWord();
         updatePrintMeter(0, "研磨进度");
         openInkOverlay();
-        inkTool.hidden=false;
+        inkTool.disabled=false;inkTool.hidden=false;dom.inkstone.style.removeProperty("--depth");
         dom.printInstruction.textContent="先选墨锭";
         remember("ink","研墨");
       }
@@ -7264,12 +7520,10 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
         inkTurns = 0;
         dom.inkPercent.textContent = "00%";
         dom.inkstone.style.setProperty("--ink-angle", "0deg");
-        dom.inkStick.style.left = "50%";dom.inkStick.style.removeProperty("--turn");dom.inkstone.style.removeProperty("--depth");
-        dom.inkStick.style.top = "18%";
       }
       function finishInk() {
         if (!dom.inkOverlay.classList.contains("is-visible") || dom.inkstone.classList.contains("is-complete")) return;
-        inkDrag = null;
+        inkDrag = null;hideInk();
         state.inkProgress = 1;
         state.inkAmount = 100;
         dom.inkstone.style.setProperty("--ink-angle", "360deg");
@@ -7283,7 +7537,7 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
         if (state.phase !== "print" || reviewIndex>=0) return;
         dom.inkOverlay.classList.remove("is-visible");
         dom.inkOverlay.setAttribute("aria-hidden", "true");
-        inkTool.hidden=true;
+        inkTool.disabled=true;
         waitForBrush(false);
         remember("brush","下刷上墨");
       }
@@ -7295,19 +7549,17 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
         if(reviewIndex>=0 || state.phase!=="print" || !need(inkTool))return;
         if (event.button !== 0 || !dom.inkOverlay.classList.contains("is-visible")) return;
         event.preventDefault();
-        inkDrag = true;
+        inkDrag = true;followInk(event);
         inkLastAngle = inkAngleAt(event);
         dom.inkstone.setPointerCapture?.(event.pointerId);
       });
       dom.inkstone.addEventListener("pointermove", event => {
+        followInk(event);
         if (!inkDrag) return;
         const rect = dom.inkstone.getBoundingClientRect();
-        dom.inkStick.style.left = `${clamp((event.clientX - rect.left) / rect.width * 100, 15, 85)}%`;
-        dom.inkStick.style.top = `${clamp((event.clientY - rect.top) / rect.height * 100, 15, 85)}%`;
         const angle = inkAngleAt(event);
         const delta = normalize(angle - inkLastAngle);
         inkLastAngle = angle;
-        dom.inkStick.style.setProperty("--turn", `${-32+Math.cos(angle)*10}deg`);
         if (Math.abs(delta) < Math.PI*.8 && Math.hypot(event.clientX-rect.left-rect.width/2,event.clientY-rect.top-rect.height/2)>rect.width*.06) {
           inkTurns = Math.max(0,inkTurns+delta);
           state.inkProgress = clamp(inkTurns / (Math.PI * 6));
@@ -7320,7 +7572,8 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
       });
       function endInkStroke(event) {
         if (!inkDrag) return;
-        inkDrag = null;
+        inkDrag = null;hideInk();
+        if(event.type==="pointerup"&&event.pointerType==="mouse"&&dom.inkstone.contains(document.elementFromPoint(event.clientX,event.clientY)))followInk(event);
         dom.inkstone.releasePointerCapture?.(event.pointerId);
         if (state.inkProgress >= .98) finishInk();
       }
@@ -7459,10 +7712,10 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
       const careIcons=[
         '<path d="M8 34h74l-5 13H8z"/>',
         '<path d="M29 6h7v63h-7zm23 0h7v63h-7z"/>',
-'<path d="M18 3H23L42 62L49 63L67 2H72L54 73L35 69Z"/>',
+'<path d="M18 3H21L42 62L49 63L69 2H72L54 73L35 69Z"/>',
 '<path d="M32 2L58 1L53 14L38 15Z M38 18L46 16L52 18V49L45 52L38 51Z M38 54L52 53L58 70L46 73L32 70Z"/>',
 '<path d="M16 12L49 9L78 14L83 57L57 62L34 59L7 63Z"/>',
-        '<path d="M4 45h82v6H4zm9 7h6v10h-6zm58 0h6v10h-6zM14 27h21v16H14zm34 0h21v16H48z"/><path d="M11 15h47q14 0 10-8M28 21h50" fill="none" stroke="currentColor" stroke-width="2"/>',
+        '<path d="M7 40h76v6H7zM15 46h5v14h-5zm55 0h5v14h-5zM23 16h19v20H23zm25 0h19v20H48z"/>',
         '<path d="M6 14h77v47H6z"/><path stroke="white" stroke-width="2" d="M32 14v47m25-47v47M6 37h77"/>'
       ];
       const careInfo=[
@@ -7527,9 +7780,19 @@ if(wedge.dataset.reverse)wedge.setAttribute("aria-label",gap.edge==="right"?"抽
         }
         refreshCare();
       }
-      bindTypeAction(careTool,chooseCare);
+      const careRack=part("div","care-rack");
+careTool.before(careRack);
+const spareTools=[2,3,4,5].map((index)=>{
+ const spare=part("button","care-tool spare");
+ spare.type="button";spare.disabled=true;
+ spare.innerHTML='<svg viewBox="0 0 90 74" aria-hidden="true" fill="currentColor">'+careIcons[index]+'</svg>';
+ spare.append(part("span","tool-name",["字模夹","水刷","干布","晾架"][index-2]));
+ spare.style.order=index;careRack.append(spare);return spare;
+});
+careRack.append(careTool);
+bindTypeAction(careTool,chooseCare);
       function setCare(step) {
-if(step>=3 || care.step>=3)hold(null);
+hold(null);
 careHeading.setAttribute("aria-expanded","false");
         care.step=step;cueIdle();
         cancelAnimationFrame(care.frame);hideToolTip();
@@ -7567,7 +7830,7 @@ if(step===6){
         const total=careTotal(step);
         const [title,note,tip]=step===2 && care.spacers
           ? ["取出木块","点取字模和填空木块",careInfo[2][2]] : careInfo[step];
-        board.dataset.step=step;
+        board.dataset.step=step;markQuick();
         board.classList.toggle("rack",step>=3);
         for(const b of $$("#careSteps button")){
           const n=+b.dataset.care;
@@ -7577,11 +7840,13 @@ if(step===6){
         }
         board.classList.toggle("using-tool",held===careTool || step===5);
 
-        const tools=["字模夹","字模夹","字模夹","水刷","干布","晾架","字盘"];
-        const manual=step<5;
-        careTool.disabled=!manual;
+        const tools=["木楔","竹片","字模夹","水刷","干布","晾架","字盘"];
+        const manual=step>=2 && step<5;
+        careTool.disabled=!manual;careTool.classList.toggle("is-current",step===5);
 $("#careTitle").textContent=manual && held!==careTool ? "选取"+tools[step] : step===3?"刷去余墨":step===4?"擦干字模":title;
-        careTool.hidden=step===6;
+        careTool.hidden=step<2||step===6;
+careTool.style.order=step;
+spareTools.forEach((b,i)=>b.hidden=i+2===step);
         careTool.innerHTML='<svg viewBox="0 0 90 74" aria-hidden="true" fill="currentColor">'+careIcons[Math.max(2,step)]+'</svg>';
 careTool.append(part("span","tool-name",tools[step]));
 
@@ -7621,7 +7886,7 @@ careHeading.setAttribute("aria-expanded","false");
       function applyCare(el) {
         if(!care || !el || el.disabled || !board.contains(el) || state.phase!=="teardown" || reviewIndex>=0 || !checkClock()) return;
         const step=care.step;
-        if(step>=5 || care.done.has(el) || !need(careTool)) return;
+        if(step>=5 || care.done.has(el) || (step>=2 && !need(careTool))) return;
         hideToolTip();
         care.done.add(el);
         if(step<3) el.classList.add("out");
@@ -7640,9 +7905,9 @@ careHeading.setAttribute("aria-expanded","false");
         if(!care || !e.isPrimary || e.button!==0 || washDrag || state.phase!=="teardown" || reviewIndex>=0 || care.step>=5) return;
         const el=e.target.closest("button");
         if(care.step<3 && (!el || el.disabled)) return;
-        if(!need(careTool))return;
+        if(care.step>=2&&!need(careTool))return;
         e.preventDefault();
-        board.setPointerCapture(e.pointerId);
+        if(care.step===2)startPinch(e);board.setPointerCapture(e.pointerId);
         washDrag={id:e.pointerId,el:el||board,step:care.step,x:e.clientX,y:e.clientY};
         if(care.step>=3) {
           const ghost=$("svg",careTool).cloneNode(true);
@@ -7757,7 +8022,139 @@ const pull=d.step===1?-dy:(d.el.dataset.reverse?-1:1)*(d.el.dataset.edge==="righ
       const libraryKey = () => "woodTypeArchive:v2:" + state.artisan;
       // 字库由同一昵称共用，两种模式的过关天数分别保存。
       const dayKey=()=>"woodTypeDay:v1:"+state.artisan;
-      function loadDay(){
+      let sortAward=false,sortUses=0,armedPhase="";
+let dayLogs={},records={},stockLeft=[0,0,0],requested=-1,lastRating=null;
+const starKey=()=>"woodTypeStars:v1:"+state.artisan;
+const medals=()=>Object.values(records).filter(n=>n===3).length;
+function useSortedTool(){
+ if(armedPhase!==state.phase||!sortUses||!isTimed()||reviewIndex>=0)return false;
+ armedPhase="";sortUses--;storeStars();markQuick();return true;
+}
+function spend(kind){
+ if(requested===-1)return useSortedTool();
+ armedPhase="";
+ if(!isTimed()||requested!==kind||!stockLeft[kind]||reviewIndex>=0)return false;
+ requested=-1;stockLeft[kind]--;storeStars();markQuick();return true;
+}
+const perks=()=>englishMode?["Quick picking","Quick cleaning","Quick printing"]:["一键取字","一键清洗","一键印刷"];
+function storeStars(){
+ try{localStorage.setItem(starKey(),JSON.stringify({records,stockLeft,dayLogs,sortAward,sortUses}))}catch{temporary=true}
+}
+function loadStars(){
+ sortAward=false;sortUses=0;armedPhase="";dayLogs={};records={};stockLeft=[0,0,0];requested=-1;lastRating=null;
+ try{
+   const data=JSON.parse(localStorage.getItem(starKey())||"{}");
+   
+   sortAward=data.sortAward===true;
+   if(sortAward&&Number.isInteger(data.sortUses))sortUses=Math.max(0,Math.min(3,data.sortUses));
+   for(const [i,n] of Object.entries(data.records||{}))if(/^\d+$/.test(i)&&[1,2,3].includes(n))records[i]=n;
+   for(const [i,log] of Object.entries(data.dayLogs||{})){
+     if(!/^\d+$/.test(i)||!Array.isArray(log?.recent))continue;
+     const valid=v=>v&&[v.actual,v.penalty,v.count].every(n=>Number.isSafeInteger(n)&&n>=0)&&v.count<=3;
+     const timing=({actual,penalty,count})=>({actual,penalty,count});
+     dayLogs[i]={best:valid(log.best)?timing(log.best):null,recent:log.recent.filter(valid).slice(0,5).map(timing)};
+   }
+   stockLeft=stockLeft.map((_,i)=>{
+     const total=Math.floor((medals()+2-i)/3),left=data.stockLeft?.[i];
+     return Number.isSafeInteger(left)?Math.max(0,Math.min(left,total)):total;
+   });
+ }catch{}
+}
+function cutoffs(limit){return [Math.floor(limit*.5),Math.floor(limit*.75),limit]}
+function rateDay(failed){
+ lastRating=null;
+ if(!isTimed())return;
+ const limit=day().limit,elapsed=Math.ceil(Math.max(0,limit-state.timeLeft));
+ const count=failed?0:cutoffs(limit).filter(t=>elapsed<=t).length;
+ const before=medals(),i=state.dayIndex;
+ if(count>(records[i]||0)){records[i]=count;if(count===3)stockLeft[before%3]++}
+ const penalty=state.errors*4;
+ const actual=Math.max(0,Math.ceil(elapsed+(failed?state.penaltyOverflow||0:0)-penalty));
+ const run={actual,penalty,count};
+ const log=dayLogs[i]??={best:null,recent:[]};
+ if(!failed&&(!log.best||actual+penalty<log.best.actual+log.best.penalty))log.best=run;
+ log.recent=[run,...log.recent].slice(0,5);
+ storeStars();
+ lastRating={...run,elapsed,limit,failed};
+}
+function displayRating(){
+ const panel=$("#starResult");dom.app.classList.toggle("score-only",!!lastRating);
+ panel.hidden=!lastRating;panel.replaceChildren();
+ if(!lastRating)return;
+ const {actual,count,limit,penalty,failed}=lastRating,en=englishMode;
+ const row=part("div","rating");
+ row.setAttribute("role","img");row.setAttribute("aria-label",count+(en?" stars":" 颗星"));
+ cutoffs(limit).reverse().forEach((time,n)=>{
+   const cell=part("div","rating-cell");
+   cell.append(part("i",n<count?"earned":""),part("small","",formatTime(time)));
+   row.append(cell);
+ });
+ const lines=part("div","score-lines");
+ function line(label,value,cls=""){
+   const pair=part("div",cls);
+   pair.append(part("span","",label),part("span","",value));lines.append(pair);
+ }
+ line(failed?(en?"Time played":"实际用时"):(en?"Completion time":"完成用时"),formatTime(actual));
+ line((en?"Wrong picks":"检字失误")+" × "+penalty/4,(penalty?"−":"")+formatTime(penalty));
+ line(failed?(en?"Time up":"时间到"):(en?"Total time":"总用时"),formatTime(actual+penalty),"score-total");
+ panel.append(row,lines);
+ const next=part("button","score-continue",en?"Continue":"继续");
+ next.type="button";next.onclick=showChoices;panel.append(next);
+}
+function showChoices(){
+ if(!lastRating||state.phase!=="results"||dom.app.classList.contains("score-ready"))return;
+ clearTimeout(state.resultsTimer);
+ dom.app.classList.add("score-ready");
+ dom.nextDay.textContent=englishMode?"Continue to Day "+(state.dayIndex+2):"继续"+dayName(state.dayIndex+1,"天");
+ dom.retryDay.textContent=englishMode?"Try again":"再来一次";
+}
+function dayScore(){
+ const inventory=$("#quickSetting");
+ inventory.hidden=!stockLeft.some(Boolean)&&!sortUses;
+ inventory.textContent=stockLeft.map((n,i)=>n?perks()[i]+" ×"+n:"").concat(sortUses?(englishMode?"Quick tool":"快捷工具")+" ×"+sortUses:"").filter(Boolean).join("　");
+}
+function updateSortTool(){
+ $("#sortQuick")?.remove();
+ const phase=state.phase;
+ if(phase!==armedPhase)armedPhase="";
+ if(!isTimed()||reviewIndex>=0||!sortUses||!["hunt","typeset","print","teardown"].includes(phase))return;
+ const tray=document.querySelector('[data-scene="'+phase+'"]:not(.recalled) .play-tray');
+ if(!tray)return;
+ const b=part("button","one-use");b.id="sortQuick";
+ function paint(){
+   const on=armedPhase===phase;
+   b.setAttribute("aria-pressed",String(on));
+   b.textContent=(on?(englishMode?"Pick tool":"点选工具"):(englishMode?"Quick":"快捷"))+" ×"+sortUses;
+   b.title=englishMode?"Choose a tool to finish one step":"开启后点工具完成一步 再点可取消";
+ }
+ b.onclick=()=>{
+   if(state.phase!==phase||!checkClock()||reviewIndex>=0)return;
+   armedPhase=armedPhase===phase?"":phase;paint();
+ };
+ tray.append(b);paint();
+}
+function markQuick(){
+ updateSortTool();
+ $("#oneUse")?.remove();
+ if(!isTimed()||reviewIndex>=0)return;
+ const phase=state.phase;
+ const kind=phase==="hunt"?0:phase==="print"?2:phase==="teardown"&&care?(care.step===2?0:[3,4].includes(care.step)?1:-1):-1;
+ if(!stockLeft[kind]||phase==="print"&&["rub","brush","revealed"].includes(state.printMode))return;
+ const tray=document.querySelector('[data-scene="'+phase+'"]:not(.recalled) .play-tray');
+ if(!tray)return;
+ const btn=part("button","one-use",perks()[kind]+" ×"+stockLeft[kind]);
+ btn.type="button";btn.id="oneUse";tray.append(btn);
+ btn.onclick=()=>{
+  if(state.phase!==phase||reviewIndex>=0||!checkClock())return;
+  const action=phase==="hunt"?pickTongs:phase==="teardown"?careTool:
+    dom.inkOverlay.classList.contains("is-visible")?inkTool:
+    state.printMode==="sheet"?sheetTool:state.printMode==="ready"?lowerTool:state.printMode==="inked"?upperTool:null;
+  if(!action||action.disabled||action.hidden)return;
+  requested=kind;try{action.click()}finally{requested=-1}
+ };
+}
+function loadDay(){
+ loadStars();
         state.unlocked=0;
         try{
           const saved=Number(localStorage.getItem(dayKey()));
@@ -7780,8 +8177,8 @@ const pull=d.step===1?-dy:(d.el.dataset.reverse?-1:1)*(d.el.dataset.edge==="righ
           temporary = true;
         }
       }
-      function saveCollection() {
-        collection = draft.filter(box=>box.chars.length).map(box=>({name:box.name,chars:[...box.chars]}));
+      function saveCollection(source=draft) {
+        collection = source.filter(box=>box.chars.length).map(box=>({name:box.name,chars:[...box.chars]}));
         if (!temporary) {
           try { localStorage.setItem(libraryKey(),JSON.stringify(collection)); }
           catch { temporary = true; }
@@ -7841,9 +8238,186 @@ const pull=d.step===1?-dy:(d.el.dataset.reverse?-1:1)*(d.el.dataset.edge==="righ
         if(needsTutorial())return [];
         return targets().filter(c=>collection.some(box=>box.chars.includes(c)) && !state.found.some(item=>item.char===c));
       }
-      function showLibrary() {
+      const sortBar=$("#sortBar"),sortDest=$("#sortDest"),caseInput=$("#customCase"),sortForm=$("#moveTypes");
+      // 只包含本游戏用字的部首索引
+      const caseGroups={"干":"平","宀":"安富家宝实字","页":"顺","辶":"遂远","女":"如好","心":"意心想","王":"琳琅琴","氵":"满清流河海江淡添浪","目":"目眉","日":"春明日暖星暗晴景","风":"风","车":"轻","扌":"拂报","木":"柳松木桥桃棋梢柏楼","山":"岸山岁","月":"月","灬":"照","门":"间阔","足":"路","二":"云","廾":"开","艹":"花草若落","人":"人个","囗":"圆园回四国","高":"高","水":"水泰","长":"长","彳":"得径","石":"石碧砚破","一":"上万一两丽更","白":"白百泉","亻":"依似","尸":"尽居","黄":"黄","入":"入","户":"户房","纟":"纸红绿细纳","土":"墨堂地","香":"香","子":"孤","巾":"帆","彡":"影","穴":"空","口":"唯和吉喜鸣","见":"见","大":"天大","阝":"际","鸟":"鹂鹭鸟","羽":"翠","行":"行","青":"青静","彐":"当","生":"生","小":"小","田":"画","禾":"秀程秋乘","金":"金","玉":"玉","豕":"象","斤":"新","竹":"竹笔","矢":"短","忄":"情怀","刂":"前","钅":"锦","亠":"亭","隹":"雅集","乛":"书","齐":"齐","攵":"放","儿":"光","雨":"霁雨","贝":"贵财","色":"色","讠":"诗语调","戈":"成","欠":"歌","火":"灯火","虍":"虚","谷":"谷","气":"气","爻":"爽","礻":"福","文":"文","龙":"龙","飞":"飞","几":"凤","夕":"舞","糸":"繁","匕":"化","丿":"乐","里":"里","业":"业","川":"川","十":"华","氏":"民","西":"西","无":"无","丷":"兰","亅":"事"};
+      const radicalCases=new Map(Object.entries(caseGroups).flatMap(([k,v])=>[...v].map(c=>[c,k])));
+      const caseOf=c=>radicalCases.get(c)||"其他";
+      const caseAliases={三点水:"氵",水旁:"氵",木字旁:"木",提手旁:"扌",单人旁:"亻",双人旁:"彳",宝盖头:"宀",走之底:"辶",走之旁:"辶",草字头:"艹",口字旁:"口",日字旁:"日",女字旁:"女",竖心旁:"忄",斜玉旁:"王",王字旁:"王",绞丝旁:"纟",言字旁:"讠",金字旁:"钅",两点水:"冫",竹字头:"竹",四点底:"灬",心字底:"心",土字旁:"土",门字框:"门",国字框:"囗",反文旁:"攵",示字旁:"礻",山字旁:"山",雨字头:"雨"};
+      const matchesCase=(c,name)=>caseOf(c)===(caseAliases[name]||name.replace(/(字旁|字头|字底|旁|部)$/,"")||name);
+      let sortingCopy=null;
+      const marked=new Set();
+      function claimSortAward(){
+        if(sortAward||!collection.some(b=>b.chars.length)||!collection.every(b=>b.chars.every(c=>matchesCase(c,b.name))))return false;
+        sortAward=true;sortUses=3;storeStars();return true;
+      }
+      function sortInfo(note=""){
+        const boxes=sortingCopy||collection;
+        const all=boxes.flatMap(box=>box.chars);
+        const correct=boxes.reduce((n,box)=>n+box.chars.filter(c=>matchesCase(c,box.name)).length,0);
+        const en=englishMode;
+        const status=sortAward?(en?"Quick uses left ":"快捷工具剩余 ")+sortUses+(en?"":" 次"):
+          (en?"Sort by radical for 3 quick uses":"首次按部首归齐可得 3 次快捷操作");
+        $("#sortStatus").textContent=note||((en?"By radical ":"按部首归位 ")+correct+" / "+all.length+"　"+status);
+        
+      }
+      function sortControls(edit){
+        library.classList.toggle("sorting",edit);
+        sortForm.hidden=!edit;$("#sortStart").hidden=edit;
+        $("#sortStart").textContent=englishMode?"Organize":"整理字库";
+        $("#moveSelected").textContent=englishMode?"Move":"移入";
+        $("#sortSave").textContent=englishMode?"Save":"保存";
+        $("#sortCancel").textContent=englishMode?"Cancel":"取消";
+        caseInput.placeholder=englishMode?"New tray":"新字框";
+        sortInfo();
+      }
+      function editCase(index){
+        const name=$("#savedDrawers .drawer[data-index='"+index+"'] .drawer-name");
+        if(!name||name.querySelector("input"))return;
+        const box=sortingCopy[index],old=box.name;
+        const input=part("input","case-name");input.value=old;input.maxLength=18;
+        input.setAttribute("aria-label",englishMode?"Rename tray":"修改字框名称");
+        name.replaceChildren(input);
+        input.onkeydown=e=>{
+          if(e.isComposing)return;
+          if(e.key==="Escape"){e.preventDefault();e.stopPropagation();input.value=old;input.blur()}
+          if(e.key==="Enter"){e.preventDefault();input.blur()}
+        };
+        input.onblur=()=>{
+          const value=input.value.trim()||old;
+          if(!sortingCopy)return;
+          if(value!==old&&sortingCopy.some(b=>b.name===value)){
+            name.textContent=old;sortInfo(englishMode?"Tray already exists":"已有同名字框，可将字模移入该框");return;
+          }
+          box.name=value;name.textContent=value;
+          if(value!==old){
+            const previous=sortDest.value;
+            fillDestinations();
+            sortDest.value=previous===old?value:previous;
+            sortInfo();
+          }
+        };
+        input.focus();input.select();
+      }
+      function bindCaseNames(){
+        [...document.querySelectorAll("#savedDrawers .drawer-name")].forEach((name,i)=>{
+          name.tabIndex=0;name.setAttribute("role","button");
+          name.title=englishMode?"Rename tray":"点击改名";
+          name.onclick=e=>{
+            if(e.target.closest("input"))return;
+            if(!sortingCopy)$("#sortStart").click();
+            if(sortingCopy)editCase(i);
+          };
+          name.onkeydown=e=>{if(e.target===name&&["Enter"," "].includes(e.key)){e.preventDefault();name.click()}};
+        });
+      }
+      function allowMove(piece,root){
+        let drag=null;
+        piece.onpointerdown=e=>{
+          if(e.button!==0||!e.isPrimary)return;
+          drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+          piece.setPointerCapture(e.pointerId);
+        };
+        piece.onpointermove=e=>{
+          if(!drag||e.pointerId!==drag.id)return;
+          if(!drag.ghost){
+            if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+            drag.ghost=part("span","sort-ghost",piece.dataset.char);library.append(drag.ghost);
+          }
+          const rect=library.getBoundingClientRect();
+          drag.ghost.style.left=e.clientX-rect.left+"px";drag.ghost.style.top=e.clientY-rect.top+"px";
+          const bounds=root.getBoundingClientRect();
+          if(e.clientY<bounds.top+24)root.scrollTop-=12;
+          if(e.clientY>bounds.bottom-24)root.scrollTop+=12;
+          drag.row?.classList.remove("sort-over");
+          drag.row=document.elementFromPoint(e.clientX,e.clientY)?.closest("#savedDrawers .drawer");
+          drag.row?.classList.add("sort-over");
+        };
+        piece.onpointercancel=piece.onlostpointercapture=piece.onpointerup=e=>{
+          if(!drag||drag.id!==e.pointerId)return;
+          const {ghost,row}=drag;drag=null;
+          if(!ghost)return;
+          ghost.remove();row?.classList.remove("sort-over");
+          const block=ev=>{ev.stopImmediatePropagation();ev.preventDefault()};
+          piece.addEventListener("click",block,{capture:true,once:true});
+          setTimeout(()=>piece.removeEventListener("click",block,true),350);
+          if(e.type!=="pointerup"||!row||row.contains(piece))return;
+          if(!marked.has(piece.dataset.char)){marked.clear();marked.add(piece.dataset.char)}
+          sortDest.value=sortingCopy[+row.dataset.index].name;
+          sortForm.requestSubmit();
+        };
+      }
+      function fillDestinations(){
+        sortDest.replaceChildren();
+        for(const name of new Set([...sortingCopy.map(b=>b.name),...sortingCopy.flatMap(b=>b.chars.map(caseOf))])){
+          const op=part("option","",name);op.value=name;sortDest.append(op);
+        }
+        const extra=part("option","",englishMode?"+ New tray":"＋ 自定义");extra.value="";sortDest.append(extra);
+      }
+      function paintEditor(){
+        const root=$("#savedDrawers");
+        drawBoxes(root,sortingCopy,false);
+        fillDestinations();
+        caseInput.hidden=true;caseInput.value="";
+        $("#moveSelected").disabled=true;
+        makeSelectable(root,char=>{
+          if(marked.has(char))marked.delete(char);else marked.add(char);
+          for(const el of $$(".letter",root))el.setAttribute("aria-pressed",String(marked.has(el.dataset.char)));
+          $("#moveSelected").disabled=!marked.size;
+          if(!marked.size)return sortInfo();
+          const names=[...new Set([...marked].map(caseOf))];
+          if(names.length===1){sortDest.value=names[0];caseInput.hidden=true}
+          sortInfo((englishMode?"Selected ":"已选 ")+marked.size+(englishMode?"   Radical  ":" 枚　对应部首 ")+names.join("、"));
+        });
+        bindCaseNames();
+        for(const piece of $$(".letter",root))allowMove(piece,root);
+        sortInfo();
+      }
+      sortDest.onchange=()=>{caseInput.hidden=!!sortDest.value;if(!caseInput.hidden)caseInput.focus()};
+      $("#sortStart").onclick=()=>{
+        if(!canOpenStudio())return;
+        sortingCopy=structuredClone(collection);marked.clear();sortControls(true);paintEditor();
+      };
+      sortForm.onsubmit=e=>{
+        e.preventDefault();if(!sortingCopy||!marked.size)return;
+        const name=sortDest.value||caseInput.value.trim();
+        if(!name)return caseInput.focus();
+        for(const box of sortingCopy)box.chars=box.chars.filter(c=>!marked.has(c));
+        let dest=sortingCopy.find(b=>b.name===name);
+        if(!dest){dest={name,chars:[]};sortingCopy.push(dest)}
+        dest.chars.push(...marked);marked.clear();paintEditor();
+      };
+      function finishSort(save){
+        if(!sortingCopy)return;
+        let won=false;
+        if(save){
+          saveCollection(sortingCopy);
+          if(suspended&&suspended.mode!=="tutorial"){
+            dayCollection=structuredClone(collection);
+            if(suspended.phase==="archive"){
+              const saved=new Set(collection.flatMap(b=>b.chars));
+              const extra=draft.map(b=>({name:b.name,chars:b.chars.filter(c=>!saved.has(c))}));
+              draft=structuredClone(collection);
+              for(const b of extra)if(b.chars.length){
+                const old=draft.find(d=>d.name===b.name);
+                if(old)old.chars.push(...b.chars);else draft.push(b);
+              }
+              renderFiling();
+            }
+          }
+          won=claimSortAward();
+        }
+        sortingCopy=null;marked.clear();sortControls(false);showLibrary(true);
+        if(won)sortInfo(englishMode?"Sorted · 3 quick uses earned":"归位完成　获得 3 次快捷操作");
+      }
+      $("#sortCancel").onclick=()=>finishSort(false);
+      $("#sortSave").onclick=()=>finishSort(true);
+      library.addEventListener("close",()=>{sortingCopy=null;marked.clear();sortControls(false)});
+      function showLibrary(refresh=false) {
         const picking=state.phase==="hunt" && reviewIndex<0 && !needsTutorial();
-        if(state.phase==="intro" || library.open) return;
+        if(state.phase==="intro" || (library.open&&refresh!==true)) return;
+        sortBar.hidden=!canOpenStudio()||!collection.length;
+        sortControls(false);
         const matches=picking ? availableTypes() : [];
         $("#libraryName").textContent=state.artisan+"的字库";
 $("#switchAccount").textContent=englishMode?"Switch account":"切换账号";
@@ -7860,12 +8434,13 @@ $("#switchAccount").textContent=englishMode?"Switch account":"切换账号";
           libraryInput.value=chars.join("");
           queryLibrary();
         });
+        if(!sortBar.hidden)bindCaseNames();
         if(matches.length)take.textContent="取出 "+matches.join("")+"";
         queryLibrary();
         $("#storageNote").classList.toggle("saved-local",!picking && !temporary);
         $("#storageNote").textContent=picking?(matches.length?"一次取出本单用到的字 归盘时放回原字框":"本单剩下的字还未归档 请从字盘里取字"):
           temporary?"浏览器无法保存 字库仅在本次打开期间可用":"保存在当前浏览器 使用相同昵称可再次查看";
-        library.showModal();
+        if(!library.open)library.showModal();
         if(matches.length) take.focus({preventScroll:true});
       }
       bindTypeAction($("#openLibrary"),showLibrary);
@@ -7924,6 +8499,12 @@ bindTypeAction($("#switchAccount"),()=>{
         fileHint.textContent=!remaining.length ? "点框内的字可以取回" :
           !draft.length ? "按偏旁或字形建框" :
           selected ? "点框放入 "+selected+"" : "将字模拖入字框";
+        if(inTutorial() && remaining.length){
+          const ch=selected||remaining[0], name=ch==="平"?"干":"宝盖头";
+          const box=draft.find(b=>matchesCase(ch,b.name));
+          fileHint.textContent=englishMode?(box?"Place "+ch+" in "+box.name:"Name a tray "+name+" for "+ch):
+            box?"把"+ch+"放入「"+box.name+"」字框":ch==="平"?"平的部首是干，输入「干」建框":"安和宝同属宀部，输入「宝盖头」建框";
+        }
         $("#boxForm").hidden=!remaining.length;
         syncBoxAction();
         drawBoxes(drawers,draft,true);
@@ -8030,7 +8611,7 @@ function clearLetterDrag() {
           dom.nextDay.textContent="选择步骤";
           dom.retryDay.textContent="再练一次";
         }
-        setPhase("results");
+        dom.app.classList.remove("score-ready");rateDay(timedOut);displayRating();setPhase("results");
         tone(timedOut ? 260 : 460, .15, .015);
       }
       function endByTimeout() {
@@ -8044,7 +8625,7 @@ function clearLetterDrag() {
         if (state.phase!=="archive" || dom.finishDay.disabled || unfiled().length ||
             state.washed.size!==targets().length || !checkClock()) return;
         stopTimer();
-        if(!needsTutorial()){saveCollection();if(!state.freeWord)saveDay(state.dayIndex+1);}
+        if(!needsTutorial()){saveCollection();claimSortAward();if(!state.freeWord)saveDay(state.dayIndex+1);}
 
         state.completedOrders = 1;
         showResults(false);
@@ -8062,7 +8643,7 @@ function clearLetterDrag() {
         if (!state.completedOrders) return;
         if(needsTutorial()){menu();openDays(0);return}
         if(state.freeWord) return menu();
-        openDays(state.dayIndex+1);
+        beginDay(state.dayIndex+1);
       });
       dom.retryDay.addEventListener("click", () => {
         if(needsTutorial())return startLesson(lessonEntry);
@@ -8133,7 +8714,7 @@ if(needsTutorial() && !buildingLessons){
         const canPlay=!isTimed() && current && current.key!=="results" && (reviewIndex>=0 || current.key!=="order");
         const active=sequence.includes(state.phase);
         backToWork.hidden=reviewIndex<0;
-        replayStep.hidden=!active || !canPlay || !!preview;
+        replayStep.hidden=!active || !canPlay;
         replayStep.textContent=englishMode?"Replay step":"重玩这步";
         backToWork.textContent=englishMode?"Resume":"返回进度";
         const pos=reviewIndex<0?liveIndex():reviewIndex;
@@ -8270,7 +8851,7 @@ if(needsTutorial()){
       }
       bindTypeAction(replayStep,restartCheckpoint);
       function readyForNavigation() {
-        if (preview) endPreview();
+        
         if (state.phase==="intro" || library.open) return false;
         if (state.timerId && !checkClock()) return false;
         return !(wheelDrag || hand || typeDrag || settingDrag || inkDrag || state.printActive || washDrag || letterDrag);
@@ -8358,9 +8939,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
         "#chooseLower":"蘸墨刷字面",
         "#chooseUpper":"隔纸擦印",
         "#inkstone":"砚台　按住墨锭 顺时针研墨",
-        "#inkStick":"墨锭　在砚台里缓缓研出墨汁",
         "#printTable":"印版　刷墨 覆纸 再用上刷擦印",
-        "#printStamp":"印记　留下你的署名",
         "#drawers":"字框　按自定特征归格"
       })) $(selector).dataset.tip=label;
       let tipTarget=null,tipTimer=0;
@@ -8405,7 +8984,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
       }
       window.addEventListener("resize",hideToolTip);
       function showToolTip(e) {
-        if(e.buttons || reviewIndex>=0 || preview || e.pointerType==="touch" && e.type!=="pointerdown") return hideToolTip();
+        if(e.buttons || reviewIndex>=0 || e.pointerType==="touch" && e.type!=="pointerdown") return hideToolTip();
         const item=e.target.closest("[data-tip],.loose-type,.placed-type,.blank-type,.tool-sample");
         const target=item?.closest(".tool")||item;
         if(!target || !target.closest(".scene.is-active") || target.matches("#printTable[data-tool],#printTable.is-revealed")) return hideToolTip();
@@ -8433,7 +9012,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
       window.addEventListener("blur",hideToolTip);
 
       // 只翻译界面，保留印文、昵称、自定义字框及字模。
-      const labels={"选取字模夹":"Select tweezers","选取纸张":"Select paper","点按板框覆纸":"Tap the frame to lay paper","擦干字模":"Blot the type dry","转轮排字盘取字":"Pick type from the wheel","取出字模":"Lift the type","取出木块":"Lift the blocks","选取水刷":"Select the water brush","选取干布":"Select the cloth","刷去余墨":"Wash off the ink","吸干水珠":"Blot dry","选取木楔":"Select a wedge","楔紧松动处":"Wedge the loose edges","沿虚线放入竹片":"Place strips along the guides","扶正歪斜字模":"Straighten the type","核对字序":"Check the order","覆纸":"Lay the paper","顺时针研墨三圈":"Grind clockwise three times","来回刷墨":"Brush on the ink","隔纸刷印":"Rub over the paper","按偏旁或字形建框":"Create a box by radical or shape","将字模拖入字框":"Drag the type into a box","已归盘 点字调整":"Filed · Tap to adjust","取出偏低的字模":"Lift the recessed block","选取垫纸":"Select the paper shim","在空位垫纸":"Put the shim in the empty space","将字模拖回原位":"Drag the block back into place","纸":"Paper","水刷":"Water brush","先选水刷":"Select the water brush","用干布吸去水珠":"Blot away the droplets","轻刷字面洗去残墨":"Brush away the ink","点击纸覆盖印版":"Select paper to cover the type","字面高低不齐 先选垫纸":"Select a shim to level the type","点按下陷的字模 垫平字面":"Tap the recessed block to raise it","版内有松动 先选木楔":"Select a wedge to secure loose blocks","点按松动处的框边空隙":"Tap the frame gap beside the moving blocks","这里已稳 请找松动处":"Find a loose edge","选择日子":"Choose a day","先选竹片":"Select the bamboo strips","点选竖向虚线放入竹片":"Place a strip on each vertical guide","先选填空木块":"Select the spacers","点选虚线空位":"Tap the outlined space","先选垫纸":"Select the paper shim","点按偏低的字模":"Tap the low block","先选木楔":"Select the wedges","点选框边虚线放入木楔":"Tap each guide along the frame","先选墨锭":"Select the ink stick","先选下刷":"Select the ink brush","先选上刷":"Select the rubbing brush","先选软毛刷":"Select the soft brush","先选干布":"Select the cloth","点按或滑过字面":"Tap or sweep across the type","干透后再归盘":"Let the blocks dry before sorting","垫纸":"Paper shim","墨锭":"Ink stick","字头朝内":"Type faces inward","反字从左列起排":"Set reversed type from the left","竹片低于字面":"Strips sit below the type","防止字模移位":"Keeps type in place","顶木填单格 夹条填长空":"Blocks fill single gaps, bars fill longer ones","蘸墨刷字面":"Ink the raised faces","隔纸擦印":"Rub over the paper","扶正字模":"Straighten type","点按或滑过歪斜的字模 逐枚扶正":"Tap or swipe across the tilted blocks to straighten them","位置错误 请对准虚线":"Wrong position. Aim for the dashed guide","位置错误 请按顺序投入板框":"Place the blocks in the frame in order","位置错误 请对准板框中的空位":"Wrong position. Fill the outlined space","点按或滑过字面 刷去残墨":"Tap or swipe over each piece to brush away the ink","在浅色字上来回刷印":"Rub over the pale letters","在浅色字上来回刷墨":"Ink the pale letters","研磨进度":"Grinding","刷印":"Printing","全屏":"Full screen","点击高亮字模取字":"Pick the highlighted type","转轮排字盘取字":"Pick type from the rotating tray",
+      const labels={"待排字模":"Type","空白字模":"Blank","选取字模夹":"Select tweezers","选取纸张":"Select paper","点按板框覆纸":"Tap the frame to lay paper","擦干字模":"Blot the type dry","转轮排字盘取字":"Pick type from the wheel","取出字模":"Lift the type","取出木块":"Lift the blocks","选取水刷":"Select the water brush","选取干布":"Select the cloth","刷去余墨":"Wash off the ink","吸干水珠":"Blot dry","选取木楔":"Select a wedge","楔紧松动处":"Wedge the loose edges","沿虚线放入竹片":"Place strips along the guides","扶正歪斜字模":"Straighten the type","核对字序":"Check the order","覆纸":"Lay the paper","顺时针研墨三圈":"Grind clockwise three times","来回刷墨":"Brush on the ink","隔纸刷印":"Rub over the paper","按偏旁或字形建框":"Create a box by radical or shape","将字模拖入字框":"Drag the type into a box","已归盘 点字调整":"Filed · Tap to adjust","取出偏低的字模":"Lift the recessed block","选取垫纸":"Select the paper shim","在空位垫纸":"Put the shim in the empty space","将字模拖回原位":"Drag the block back into place","纸":"Paper","水刷":"Water brush","先选水刷":"Select the water brush","用干布吸去水珠":"Blot away the droplets","轻刷字面洗去残墨":"Brush away the ink","点击纸覆盖印版":"Select paper to cover the type","字面高低不齐 先选垫纸":"Select a shim to level the type","点按下陷的字模 垫平字面":"Tap the recessed block to raise it","版内有松动 先选木楔":"Select a wedge to secure loose blocks","点按松动处的框边空隙":"Tap the frame gap beside the moving blocks","这里已稳 请找松动处":"Find a loose edge","选择日子":"Choose a day","先选竹片":"Select the bamboo strips","点选竖向虚线放入竹片":"Place a strip on each vertical guide","先选填空木块":"Select the spacers","点选虚线空位":"Tap the outlined space","先选垫纸":"Select the paper shim","点按偏低的字模":"Tap the low block","先选木楔":"Select the wedges","点选框边虚线放入木楔":"Tap each guide along the frame","先选墨锭":"Select the ink stick","先选下刷":"Select the ink brush","先选上刷":"Select the rubbing brush","先选软毛刷":"Select the soft brush","先选干布":"Select the cloth","点按或滑过字面":"Tap or sweep across the type","干透后再归盘":"Let the blocks dry before sorting","垫纸":"Paper shim","墨锭":"Ink stick","字头朝内":"Type faces inward","反字从左列起排":"Set reversed type from the left","竹片低于字面":"Strips sit below the type","防止字模移位":"Keeps type in place","顶木填单格 夹条填长空":"Blocks fill single gaps, bars fill longer ones","蘸墨刷字面":"Ink the raised faces","隔纸擦印":"Rub over the paper","扶正字模":"Straighten type","点按或滑过歪斜的字模 逐枚扶正":"Tap or swipe across the tilted blocks to straighten them","位置错误 请对准虚线":"Wrong position. Aim for the dashed guide","位置错误 请按顺序投入板框":"Place the blocks in the frame in order","位置错误 请对准板框中的空位":"Wrong position. Fill the outlined space","点按或滑过字面 刷去残墨":"Tap or swipe over each piece to brush away the ink","在浅色字上来回刷印":"Rub over the pale letters","在浅色字上来回刷墨":"Ink the pale letters","研磨进度":"Grinding","刷印":"Printing","全屏":"Full screen","点击高亮字模取字":"Pick the highlighted type","转轮排字盘取字":"Pick type from the rotating tray",
         "第一天":"Day 1","不限时 可回看和重玩每一步":"Untimed　Review and replay any step","限时完成 解锁下一天":"Finish in time to unlock the next day",
         "接单":"Order","捡字":"Picking","字模入框":"Set type","填空":"Fill spaces","垫纸调平":"Level type","研墨":"Grind ink","归档":"File type","逐块取字":"Lift type",
                 "木楔":"Wedge","竹片":"Bamboo","字模夹":"Tweezers","软毛刷":"Brush","干布":"Cloth","晾架":"Rack","字盘":"Tray",
@@ -8447,7 +9026,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
         "暂存字模":"Save selection",
         "首页":"Home","个人字库":"My library","我的字库":"My library","自由排字":"Free play",
         "从第一日开始":"Start from day 1","归盘":"Return the type","转轮排字盘":"Revolving type trays",
-        "元代王祯在《农书》中记载了两面转轮 工匠坐在中间 转动字盘 就能把要找的字送到手边":"Wang Zhen described two revolving trays in his Yuan dynasty book on agriculture. Seated between them, a printer could turn the type within reach",
+        "王祯《农书》记载，工匠坐在两轮之间，一轮按韵排字，一轮另放杂字。":"Wang Zhen described two revolving trays in his Yuan dynasty book on agriculture. Seated between them, a printer could turn the type within reach",
         "韵字轮":"Rhyme tray","杂字轮":"Other type","按韵部分格 同韵的字放在一起":"Characters that rhyme share a section",
         "另放杂字 便于分盘取用":"Miscellaneous type is kept on a separate tray",
         "印完把字模洗净 阴干 放回原格 你也可以按偏旁或字形给字框命名 下次直接从个人字库取字":"Wash, air-dry and return the type to its slot. Name your trays by radical or form to reuse the type in your library",
@@ -8464,7 +9043,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
         "返回":"Back","开始排字":"Set type","接单取字":"Accept order","点击待取字定位":"Tap a character to locate it",
         "已取齐":"All pieces collected","全盘":"All","氵旁":"氵","木旁":"木","火旁":"火",
         "撤回上一枚":"Undo last piece","竹片分行":"Bamboo strips","木楔固定":"Wooden wedges",
-        "去印刷":"Print","操作演示":"Watch demo","退出演示":"End demo",
+        "去印刷":"Print",
         "将字模拖入任意空格":"Drag a piece to any open slot",
         "将空白字模拖入板框":"Drag the blank block into the frame",
         "将竹片拖入竖向虚线处":"Drag a strip into a vertical gap",
@@ -8591,7 +9170,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
           el.setAttribute("aria-label",el.placeholder);
         }
         dom.app.lang=library.lang=englishMode?"en":"zh-CN";
-        $("#boxName").placeholder=englishMode?"Rhyme, radical or feature":"韵部 偏旁或特征";
+        $("#boxName").placeholder=englishMode?"Radical or custom name":"部首或自定义名称";
 
 
       backStep.setAttribute("aria-label",englishMode?"Previous step":"上一步");
@@ -8621,8 +9200,8 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
 (()=>{
  const root=document.documentElement,menu=document.getElementById('inkPalette'),toggle=document.getElementById('inkSwitch');
  const key='woodtype.color.v1', presets=[
- ['','原色','Original'],['#956037','檀木','Sandalwood'],['#b34d42','朱砂','Cinnabar'],
- ['#49796b','青瓷','Celadon'],['#496b96','黛蓝','Indigo'],['#855f8c','藤紫','Wisteria']
+ ['','原色','Original'],['#d5b160','奶黄','Butter yellow'],['#fa458c','玫红','Rose pink'],
+ ['#c2c54a','黄绿','Lime'],['#94d7ff','奶蓝','Milk blue'],['#c5a0f7','藤紫','Wisteria']
  ];
  const custom=document.createElement('label'),input=document.createElement('input');
  input.type='color';input.value='#947556';const plus=document.createElement("span");plus.textContent="+";plus.setAttribute("aria-hidden","true");custom.append(input,plus);
@@ -8655,9 +9234,11 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
    if(rgb){
      // Compress luminance extremes so both very light and very dark choices remain legible.
      const mean=rgb.reduce((a,b)=>a+b)/3;
-     const channels=rgb.map(x=>Math.min(180,Math.max(48,106+(x-mean)*.78+(mean-128)*.21)));
+     const channels=color==="#d5b160"?[201,153,69]:color==="#c2c54a"?rgb:rgb.map(x=>Math.min(216,Math.max(34,114+(x-mean)*.92+(mean-128)*.14)));
+     const pastel=presets.some(([c])=>c===color);
+     const paper=["#d5b160","#c2c54a"].includes(color)?[254,254,226]:pastel?rgb.map(x=>Math.round(255-(255-x)*.195)):channels.map(x=>Math.min(255,Math.round(252+(x-135)*.29))); 
      root.style.setProperty('--tone','rgb('+channels.join(',')+')');
-     root.style.setProperty('--stock','rgb('+channels.map(x=>Math.round(252+(x-135)*.29)).join(',')+')');
+     root.style.setProperty('--stock','rgb('+paper.join(',')+')');
      input.value=color;
    }else{input.value='#aaaaaa';root.style.removeProperty('--tone');root.style.removeProperty('--stock');
    }
@@ -8692,6 +9273,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
  window.addEventListener('scroll',()=>{if(menu.matches(':popover-open'))menu.hidePopover()},{passive:true});
  menu.onkeydown=e=>e.stopPropagation();
  let saved='';try{saved=localStorage.getItem(key)||''}catch{}
+ saved=({'#956037':'#d5b160','#ffe393':'#d5b160','#b34d42':'#fa458c','#49796b':'#c2c54a','#bae85b':'#c2c54a','#496b96':'#94d7ff','#855f8c':'#c5a0f7'})[saved]||saved;
  apply(/^#[\da-f]{6}$/i.test(saved)?saved:'',false);
 })();
 </script></body>
