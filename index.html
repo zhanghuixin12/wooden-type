@@ -9229,7 +9229,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
    options.append(row);return name;
  }
  const paperLabel=option('fixed-paper'),typeLabel=option('fixed-type');
- function apply(color,save=true){
+ function apply(color){
    const rgb=color.match(/[a-f\d]{2}/gi)?.map(x=>parseInt(x,16));
    if(rgb){
      // Compress luminance extremes so both very light and very dark choices remain legible.
@@ -9245,7 +9245,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
    selected=color;syncTint();
    for(const b of menu.querySelectorAll('button[value]'))b.setAttribute('aria-pressed',String(b.value===color));
    custom.classList.toggle('active',!presets.some(([c])=>c===color));
-   if(save)try{localStorage.setItem(key,color)}catch{}
+
  }
  for(const [color] of presets){
    const b=document.createElement('button');b.type='button';b.value=color;
@@ -9272,9 +9272,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
  window.addEventListener('resize',place);
  window.addEventListener('scroll',()=>{if(menu.matches(':popover-open'))menu.hidePopover()},{passive:true});
  menu.onkeydown=e=>e.stopPropagation();
- let saved='';try{saved=localStorage.getItem(key)||''}catch{}
- saved=({'#956037':'#d5b160','#ffe393':'#d5b160','#b34d42':'#fa458c','#49796b':'#c2c54a','#bae85b':'#c2c54a','#496b96':'#94d7ff','#855f8c':'#c5a0f7'})[saved]||saved;
- apply(/^#[\da-f]{6}$/i.test(saved)?saved:'',false);
+ apply('');
 })();
 </script></body>
 </html>
