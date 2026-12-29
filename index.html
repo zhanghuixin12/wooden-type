@@ -3895,6 +3895,50 @@ html[tinted][fixed-type]:not([fixed-paper]) #app.score-only[data-phase=results] 
 #app .scene .play-tray .care-rack #careTool.is-current:disabled svg{color:#858585}
 #app:not([data-tutorial]) #huntTitle{visibility:hidden}
 #app:not([data-tutorial]) .target-block:disabled{cursor:default;opacity:1;pointer-events:none}
+</style><style>#app .scene #printTable.peeling{cursor:grab;touch-action:none;--lift:0%}
+#app .scene #printTable.peeling:active{cursor:grabbing}
+#app .scene #printTable.peeling .paper-cover{display:block;inset:7%;height:auto;transform:none;transition:none;overflow:hidden;border:0;background:transparent;box-shadow:none}
+#app #printTable.peeling .paper-cover::before{content:"";position:absolute;inset:0 0 var(--lift);background:#ffffff98 var(--flecks) center/var(--grain-size);opacity:.47}
+#app #printTable.peeling .paper-cover::after{content:"";position:absolute;bottom:var(--lift);right:0;width:100%;height:calc(8% + var(--lift)*.24);background:linear-gradient(to top,#d4d4d4,#fafafa 48%,#fff);clip-path:polygon(0 100%,100% 0,100% 100%);filter:drop-shadow(0 -1px 3px #0002)}
+#app .scene #printTable.peeling .print-char{opacity:1}
+#app #dayMenu #continueLocal:not([hidden]){display:block;position:absolute;top:calc(100% + 5vh);left:50%;transform:translateX(-50%);white-space:nowrap;font:inherit;font-size:clamp(16px,2.5vh,26px);padding:.5em 1.7em;background:#f4f4f4;color:#777;border:0}
+#app .scene #toPrint,#app .scene #printMainButton,#app .scene #finishDay:enabled{visibility:hidden;pointer-events:none}
+#app .scene #typeGrid .type-slot.is-next:not(.is-hover){background:#eee}
+#app .scene #typeGrid .type-slot.is-next.drag-destination{background:#dedede}
+#app .scene #typeGrid .type-slot.is-next.is-hover{background:#c8c8c8}
+#app .scene #looseTypes .cycle-types{font-size:clamp(12px,1.7vh,18px)}
+#app[data-phase=print]:has(.peeling) #printInstruction{visibility:visible!important;display:block!important}
+#app .scene #printTable.peeling:focus-visible{outline:1px solid #999}
+</style><style>
+#app .scene.print .print-table .printing-area.press-frame{
+ position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;aspect-ratio:auto;
+ margin:0;padding:0;pointer-events:none;container-type:size;background:#f8f8f8;border:0;z-index:1;overflow:visible
+}
+#app .scene.print .press-frame .print-word.type-grid{
+ position:absolute;inset:8%;width:auto;height:auto;min-height:0;aspect-ratio:auto;gap:0;direction:ltr;
+ grid-template:repeat(var(--rows),minmax(0,1fr))/repeat(var(--cols),minmax(0,1fr));
+ align-items:stretch;justify-items:stretch;container-type:size
+}
+#app .scene.print .press-frame.expanded .print-word.type-grid{inset:6%}
+#app .scene.print .press-frame .setting-target.wood{background-color:#888}
+#app .scene.print .press-frame .type-slot .placed-type{display:grid;place-items:center;padding:0;animation:none;transform:none}
+#app .scene.print .press-frame .type-slot .placed-type::after{animation:none}
+#app .scene.print .press-frame .print-word .placed-type .print-char{
+ width:100%;height:100%;min-width:0;aspect-ratio:auto;transform:scaleX(-1);background:transparent;
+ font-size:min(calc(65cqw / var(--cols)),calc(68cqh / var(--rows)));color:color-mix(in srgb,#aaa,#535353 calc(100% * var(--inked,0)))
+}
+#app .scene.print .print-table .paper-cover{inset:8%;pointer-events:none}
+#app .scene.print .print-table.expanded .paper-cover{inset:6%}
+#app .scene.print .print-table .press-proof{
+ display:none;position:absolute;inset:8%;z-index:6;direction:rtl;pointer-events:none;
+ grid-template:repeat(var(--rows),1fr)/repeat(var(--cols),1fr);place-items:center;
+ background:var(--stock,#fdfdfb);color:#676767;box-shadow:0 3px 12px #0001;container-type:size
+}
+#app .scene.print .print-table.expanded .press-proof{inset:6%}
+#app .scene.print .print-table.is-revealed .press-proof{display:grid;animation:showProof .48s ease-out}
+#app .press-proof span{font:500 min(calc(65cqw / var(--cols)),calc(68cqh / var(--rows)))/1 var(--serif)}
+@keyframes showProof{from{opacity:0;transform:translateY(-4%)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#app .scene.print .print-table.is-revealed .press-proof{animation:none}}
 </style></head>
 <body>
   <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
@@ -4011,6 +4055,7 @@ html[tinted][fixed-type]:not([fixed-paper]) #app.score-only[data-phase=results] 
             <label><input type="radio" name="playMode" id="tutorialMode" value="tutorial"><span class="mode-seal" aria-hidden="true"></span><span>新手教程</span></label>
             <label><input type="radio" name="playMode" id="challengeMode" value="challenge"><span class="mode-seal" aria-hidden="true"></span><span>闯关模式</span></label>
           </div>
+          <button type="button" id="continueLocal" hidden>继续游戏</button>
           <div class="choice-actions">
             <button class="button button--ink" id="resumeJob" hidden></button>
             <button class="button button--ink" id="newDay"></button>
@@ -4539,6 +4584,7 @@ function dockTitle(){
       }
       function inTutorial(){return dom.app.hasAttribute("data-tutorial")}
       function setPhase(name) {
+        advancePhase="";lifting=null;
   clearTimeout(modeDelay);
   const dock=["order","choice","results"].includes(state.phase)&&["hunt","typeset"].includes(name);
   if(flight){flight.forEach(m=>m.cancel());flight=null;dom.app.classList.remove("gathering")}
@@ -4592,8 +4638,10 @@ function dockTitle(){
         dom.timerBox.classList.remove("is-low");
       }
       function checkClock() {
+        if(loadingJob)return true;
         if(!isTimed() && !["intro","guide","choice","results"].includes(state.phase)) return true;
         if (!state.timerId) return false;
+        if(advancePhase===state.phase&&completedPhase()&&reviewIndex<0&&!document.hidden&&!library.open){state.deadline=Date.now()+state.timeLeft*1000;return true}
         state.timeLeft = Math.max(0, (state.deadline - Date.now())/1000);
         setTimerDisplay();
         if (state.timeLeft <= 0) { endByTimeout(); return false; }
@@ -5429,6 +5477,8 @@ if(!fullscreen())openView();
         $("#choiceHint").textContent=state.mode==="tutorial" ?
           "不限时 可回看和重玩每一步" : "限时完成 解锁下一天";
         $("#freeMode").hidden=!hasType;
+        $("#continueLocal").hidden=!suspended;
+        $("#continueLocal").textContent=englishMode?"Resume game":"继续游戏";
         $("#resumeJob").hidden=!canResume();
         if(canResume() && needsTutorial()){
           const step=sequence.indexOf(suspended.phase)-1;
@@ -5437,7 +5487,7 @@ if(!fullscreen())openView();
       }
       function startChoice(index,word="") {
         if(state.phase!=="choice" || state.mode==="tutorial"&&!word || !dayOpen(index)) return;
-        suspended=null;
+        clearJob();
         historySteps.length=0;
         state.dayIndex=index;
         state.freeWord=word;
@@ -5668,13 +5718,13 @@ function liveIndex(){
  return needsTutorial() && lessonPosition>=0 ? lessonPosition : historySteps.length-1;
 }
 // Capture every practice checkpoint before play, including steps the player has not reached.
-function buildLessonViews(){
+function buildLessonViews(savedFrame){
  buildingLessons=true;
  lessonPosition=-1;
  const origin=state.phase;
  try{
    startHunt();
-   lessonFrame=frameFor(targets().length);
+   lessonFrame=savedFrame||frameFor(targets().length);
    prepareTypeset(lessonFrame);
    for(const target of emptyTargets(dom.typeGrid,"bamboo"))fillTarget(dom.typeGrid,target);
    state.bigBambooDone=true;
@@ -5690,7 +5740,7 @@ function buildLessonViews(){
    finishPracticeFrame();
    restorePrint("rub");
    remember("rub","覆纸印刷");
-   restoreCare(6);
+   layFinishedPaper();awaitPeel();restoreCare(6);
  }finally{
    buildingLessons=false;
    resetDayState();
@@ -5719,7 +5769,7 @@ function loadPractice(item){
       function startLesson(i){
         if(state.mode!=="tutorial")return;
         lessonEntry=i;
-        suspended=null;
+        clearJob();
         historySteps.length=0;
         state.dayIndex=0;
         state.freeWord="";
@@ -5793,7 +5843,7 @@ function showDayHistory(){
  }
  if(log?.recent.length){
    line(en?["Recent","Time","Penalty"]:["最近记录","用时","扣时"],"history-head");
-   for(const run of log.recent)line([run.count?"★".repeat(run.count):en?"Timeout":"超时",formatTime(run.actual),(run.penalty?"−":"")+formatTime(run.penalty)],"history-run");
+   for(const run of log.recent)line([run.count?"★".repeat(run.count):en?"Timeout":"超时",formatTime(run.actual),(run.penalty?"+":"")+formatTime(run.penalty)],"history-run");
  }else table.append(part("div","history-empty",records[i]?(en?"Only stars saved":"仅保留了星级"):(en?"No records yet":"暂无记录")));
  historyPanel.append(table);
  $("#atlasGo").focus({preventScroll:true});
@@ -5830,7 +5880,8 @@ atlas.addEventListener("close",hideDayHistory);
       function pauseJob() {
         if(state.phase==="choice" || state.phase==="guide") return;
         const timed=Boolean(state.timerId) && checkClock();
-        suspended=["order","results","intro"].includes(state.phase)?null:{mode:state.mode,phase:state.phase,timed,remaining:state.timeLeft};
+        saveJob();
+        suspended=["order","results","intro"].includes(state.phase)?null:{mode:state.mode,phase:state.phase,timed,remaining:state.timeLeft,held:held?.id,dryLeft:care?.dryEnd-performance.now()};
         stopTimer();
         clearTimeout(state.resultsTimer);
       }
@@ -5860,6 +5911,7 @@ dayCollection=null;
           loadCollection();
           loadDay();
           resetDayState();
+          const job=readJob();if(job){suspended={...job,restore:true};state.dayIndex=job.dayIndex;state.freeWord=job.freeWord}
         }
         menu();
       }
@@ -5867,9 +5919,12 @@ dayCollection=null;
         if(!canResume()) return;
         const resume=suspended;
         suspended=null;
+        if(resume.restore)restoreJob(resume);
+        if(resume.phase==="teardown"&&care?.step===5)care.dryEnd=performance.now()+resume.dryLeft;
         dom.app.classList.toggle("free",!!state.freeWord);
         updateDayTexts();
         setPhase(resume.phase);
+        restoreHand(resume);
         if(resume.timed && isTimed()) {
           state.deadline=Date.now()+resume.remaining*1000;
           state.timerId=setInterval(checkClock,100);
@@ -6204,7 +6259,7 @@ function startHunt(){
         }
         turn(began);
       }
-      function renderWheel(){
+      function renderWheel(savedWheel){
         highlight(null);
         clearHuntHint();
         dom.radicalRow.hidden=day().count<=32;
@@ -6222,7 +6277,7 @@ function startHunt(){
           rows.forEach((width,row)=>{
             const radius=inner+row*gap;
             for(let col=0;col<width;col++){
-              const char=chars[n++];
+              const char=savedWheel?.[id]??chars[n++];
               // 六点钟为正向取字位。字头朝轴，字脚朝外，连同字坯一起随盘旋转。
               const bearing=(sector+(col+.5)/width-.5)*Math.PI/4;
               const button=document.createElement("button");
@@ -6283,14 +6338,6 @@ function startHunt(){
           tile.disabled = !!found;
           if (found) tile.classList.add("is-picked");
         });
-        if (!remaining.length && state.phase === "hunt") {
-          clearTimeout(state.resultsTimer);
-          state.resultsTimer = setTimeout(() => {
-            if (reviewIndex<0 && state.phase === "hunt" && targets().every(char => state.found.some(item => item.char === char))) {
-              prepareTypeset();
-            }
-          }, 800);
-        }
       }
       function applyRadicalFilter() {
         $$(".radical", dom.radicalRow).forEach(button => button.classList.toggle("is-active", button.dataset.radical === state.selectedRadical));
@@ -6604,7 +6651,7 @@ if(!formeSpec.fit)fitFrame(formeSpec,targets().length);
           bindPlacementKeys(chip);
           return chip;
         }));
-        if(state.freeWord && targets().length>5){
+        if(targets().length>5){
           const more=part("button","cycle-types","换一组");
           more.type="button";
           more.addEventListener("click",()=>{
@@ -6753,6 +6800,7 @@ function reseatType(block){
         ghost.className="drag-ghost";
         if(chip===supply) ghost.classList.add("blank-ghost");
         document.body.append(ghost);
+        if(!state.freeWord && chip.dataset.index!==undefined)$$(".type-slot",dom.typeGrid)[formeSpec.order[+chip.dataset.index]]?.classList.add("drag-destination");
         typeDrag = {chip, ghost, id:event.pointerId, x:event.clientX, y:event.clientY, moved:false};
         chip.setPointerCapture(event.pointerId);
         chip.addEventListener("pointermove", moveTypeDrag);
@@ -6766,7 +6814,7 @@ function reseatType(block){
         drag.ghost.style.left = event.clientX + "px";
         drag.ghost.style.top = event.clientY + "px";
         const hit=slotAt(event);
-        const run=drag.chip===supply?blankRuns(dom.typeGrid)[0]:null;
+        const run=drag.chip===supply?blankRuns(dom.typeGrid).find(row=>row.includes(hit)):null;
         for(const slot of $$(".type-slot",dom.typeGrid)){
 const ok=drag.chip.classList.contains("return-type") ? hit===slot && slot===drag.chip.homeSlot && slot.querySelector(".paper-bed.padded") : run ? run.includes(hit)&&slot===run[0] : hit===slot && (state.freeWord ? slot.classList.contains("free-open") : slot.classList.contains("is-next") && slot.dataset.guide===drag.chip.dataset.char);
           slot.classList.toggle("is-hover",!!ok);
@@ -6779,6 +6827,7 @@ const ok=drag.chip.classList.contains("return-type") ? hit===slot && slot===drag
         ghost.remove();
         chip.removeEventListener("pointermove",moveTypeDrag);
         for (const type of ["pointerup","pointercancel","lostpointercapture"]) chip.removeEventListener(type, endTypeDrag);
+        $(".drag-destination",dom.typeGrid)?.classList.remove("drag-destination");
         $(".type-slot.is-hover",dom.typeGrid)?.classList.remove("is-hover");
         if (event.type === "pointerup") dropType(chip,event,!moved && Math.hypot(event.clientX-x,event.clientY-y)<=10);
       }
@@ -6794,7 +6843,7 @@ if(chip.classList.contains("return-type")){
 }
         if(chip===supply){
 
-          const run=blankRuns(dom.typeGrid)[0];
+          const run=blankRuns(dom.typeGrid).find(row=>row.includes(slot));
           if(!run || !run.includes(slot))return wrongDrop(chip,"位置错误 请对准板框中的空位");
           return putBlank(slot);
         }
@@ -6802,10 +6851,7 @@ if(chip.classList.contains("return-type")){
           if(!slot || !emptySlots(dom.typeGrid).includes(slot))return wrongDrop(chip,"请拖到空格中");
           return placeType(chip.dataset.char,chip,slot);
         }
-        const next=$(".type-slot.is-next",dom.typeGrid);
-        if(!next)return;
-        if(chip.dataset.char!==next.dataset.guide)return wrongDrop(chip,"顺序错误 请先放 "+next.dataset.guide+"");
-        if(slot!==next)return wrongDrop(chip,"位置错误 请按顺序投入板框");
+        if(!slot?.classList.contains("is-next")||slot.dataset.guide!==chip.dataset.char)return wrongDrop(chip,"请放入对应位置");
         placeType(chip.dataset.char,chip,slot);
       }
       function tiltType(block,i){
@@ -6839,12 +6885,13 @@ markHeight(block);
         const total = targets().length;
 
         const i = state.placedOrder.length;
-        const next = targets()[i];
+        const next = targets().find((_,n)=>!state.placedOrder.includes(String(n)));
         if(!state.bigBambooDone) makeTargets(dom.typeGrid,"bamboo");
         $$(".type-slot", dom.typeGrid).forEach((slot, j) => {
-          const current = !state.freeWord && state.bigBambooDone && j === formeSpec.order[i];
+          const position=formeSpec.order.indexOf(j);
+          const current=!state.freeWord && state.bigBambooDone && position>=0 && !state.placedOrder.includes(String(position));
           slot.classList.toggle("is-next", current);
-          slot.dataset.guide = current ? next : "";
+          slot.dataset.guide = current ? targets()[position] : "";
           slot.classList.toggle("free-open",!!state.freeWord && state.bigBambooDone && i<total && !$(".placed-type",slot));
         });
         let visibleChips=0;
@@ -6857,7 +6904,7 @@ markHeight(block);
           chip.disabled=!state.bigBambooDone || chip.classList.contains("is-placed");
           chip.hidden=total>5 && (chip.classList.contains("is-placed") || (more && !more.hidden
             ? Math.floor(visibleChips++/4)!==trayPage : ++visibleChips>5));
-          chip.classList.toggle("is-next",!state.freeWord && !chip.disabled && !chip.hidden && chip.dataset.char===next);
+          chip.classList.toggle("is-next",!state.freeWord && !chip.disabled && !chip.hidden && needsTutorial() && chip.dataset.char===next);
         });
         const spaces=emptySlots(dom.typeGrid);
         const crooked=$$(".placed-type.is-crooked",dom.typeGrid);
@@ -6873,7 +6920,7 @@ for(const el of crooked){
         if(filling) {
           const runs=blankRuns(dom.typeGrid);
           supply.setAttribute("aria-label",workText("空白字模")+" ×"+runs.length);
-          for(const run of runs.slice(0,1)){
+          for(const run of runs){
             const slot=run[0];
             if($(".blank-target",slot)) continue;
             const button=part("span","blank-target");
@@ -6905,12 +6952,12 @@ for(const block of lowBlocks){
         syncSamples(dom.lockWood,straight ? openWood : formeSpec.fit.gaps.length);
         dom.toPrint.disabled = !state.fixed;
         if (!state.bigBambooDone) dom.typeNote.textContent = openBamboo===2 ? "将竹片拖入竖向虚线处" : "拖入另一根竹片";
-        else if(next) dom.typeNote.textContent=state.freeWord?"任选字模 拖入任意空格":"将 "+next+" 投入板框";
+        else if(next) dom.typeNote.textContent=state.freeWord?"任选字模 拖入任意空格":"将字模拖入对应位置";
         else if(squaring) dom.typeNote.textContent="扶正歪斜字模";
         else if (filling) dom.typeNote.textContent="将空白字模拖入板框";
 else if(!straight)dom.typeNote.textContent=padded?"将字模拖回原位":"取出偏低的字模";
         else if(!state.fixed) dom.typeNote.textContent=openWood===formeSpec.fit.gaps.length?"拖动木楔 锁紧框边":"拖入另一枚木楔";
-        else dom.typeNote.textContent = "核对字序";
+        else dom.typeNote.textContent = "排版完成";
         const key=!state.bigBambooDone?"strips":next?"place":squaring?"square":filling?"fill":!straight?"level":"lock";
 paperTool.hidden=false;paperTool.disabled=key!=="level" || !bed || padded;
 const currentTool=({strips:dom.bigBamboo,level:paperTool.disabled?null:paperTool,lock:state.fixed?null:dom.lockWood})[key];
@@ -6927,7 +6974,7 @@ const currentTool=({strips:dom.bigBamboo,level:paperTool.disabled?null:paperTool
           if(!state.freeWord || state.phase!=="typeset" || reviewIndex>=0 || $("#undoFree").hidden || typeDrag || settingDrag) return;
           const last=state.placedOrder.pop();
 $$(".return-type",realLayout).forEach(el=>el.remove());
-()=>'$$(".paper-bed",dom.typeGrid).forEach(el=>el.remove());'
+$$(".paper-bed",dom.typeGrid).forEach(el=>el.remove());
           for(const el of $$(".blank-type,.blank-target,.setting-target.wood",dom.typeGrid)) el.remove();
 for(const cell of $$(".type-slot",dom.typeGrid))cell.classList.remove("play-x","play-y");
           for(const el of $$(".placed-type",dom.typeGrid)) if(el.dataset.index===last) el.remove();
@@ -7194,11 +7241,12 @@ if(returning)return [returning,"drag",returning.homeSlot?.querySelector(".paper-
 const low=find("#typeGrid .is-low.is-upright:enabled");
 if(low)return [low];
           const chip=find(state.freeWord?"#looseTypes .loose-type:enabled":"#looseTypes .loose-type.is-next");
-          if(chip)return [chip,"drag",find("#typeGrid .type-slot:is(.is-next,.free-open)")];
+          if(chip)return [chip,"drag",state.freeWord?find("#typeGrid .free-open"):$$(".type-slot",dom.typeGrid)[formeSpec.order[+chip.dataset.index]]];
           return [find("#typeGrid .placed-type.is-crooked:enabled")];
         }
         if(state.phase==="print"){
           if(dom.inkOverlay.classList.contains("is-visible"))return held===inkTool?[dom.inkstone,"circle"]:[inkTool];
+          if(state.printMode==="peel")return [dom.printTable,"pull"];
           if(held===sheetTool)return [dom.printTable,"place"];
 if(["rub","brush"].includes(state.printMode)){
             return [$$(".print-char",dom.printWord).find(el=>Number(el.dataset.coverage||0)<1),"sweep"];
@@ -7456,7 +7504,7 @@ sheetTool.disabled=!!kind||state.printMode!=="sheet";
  for(const el of $$(".print-char",dom.printWord)){
   el.dataset.coverage=1;el.style.setProperty(rub?"--transfer":"--inked",1);
  }
- if(rub){state.rubProgress=100;revealPrint()}
+ if(rub){state.rubProgress=100;awaitPeel()}
  else{
    state.brushProgress=100;dom.printTable.style.setProperty("--inked","1");updateMark();
    waitForBrush(true);remember("rub","覆纸印刷");
@@ -7474,7 +7522,25 @@ bindTypeAction(lowerTool,()=>runBrush(false));
       function renderPrintWord(){
         const entries=$$(".type-slot",dom.typeGrid).map(slot=>$(".placed-type",slot)?.dataset.char||"");
         dom.printWord.classList.add("impression");
-        dom.printWord.replaceChildren(...entries.map(c=>part("span",c?"print-char":"print-gap",c)));
+        
+        // Keep the complete locked forme under the sheet. Only the type faces take ink.
+        const frame=dom.printWord.parentElement;
+        frame.classList.add("type-stage","is-spaced","is-fixed","press-frame");
+        sizeFrame(frame);
+        const locked=dom.typeGrid.cloneNode(true);
+        for(const face of $$(".placed-type",locked)){
+          const block=part("span","placed-type is-upright");
+          if(face.classList.contains("is-aligned"))block.classList.add("is-aligned");
+          block.append(part("span","print-char",face.dataset.char));
+          face.replaceWith(block);
+        }
+        for(const piece of $$(".setting-target,.blank-type",locked))piece.setAttribute("aria-hidden","true");
+        dom.printWord.classList.add("type-grid");
+        dom.printWord.replaceChildren(...locked.children);
+        let proof=$(".press-proof",dom.printTable);
+        if(!proof){proof=part("div","press-proof");dom.printTable.append(proof)}
+        proof.replaceChildren(...entries.map(c=>part("span","",c)));
+
         if(state.freeWord){
           const {rows,cols}=formeSpec;
           state.printedWord=entries.map((_,i)=>entries[(i%rows)*cols+Math.floor(i/rows)]).join("");
@@ -7491,7 +7557,7 @@ bindTypeAction(lowerTool,()=>runBrush(false));
         state.lastPrintPoint = null;
         state.lastRubDirection = 0;
         state.rubTravel = 0;
-        dom.printTable.classList.remove("is-working", "is-cover", "is-revealed");
+        resetPeel();dom.printTable.classList.remove("is-working", "is-cover", "is-revealed");
         dom.printTable.style.setProperty("--inked", "0");
         dom.printInstruction.textContent = "按住墨锭 顺时针研磨三圈";
         dom.printMeterName.textContent = "研磨进度";
@@ -7642,7 +7708,7 @@ bindTypeAction(lowerTool,()=>runBrush(false));
         } else if (state.printMode === "rub") {
           state.rubProgress=sweepType(state.lastPrintPoint,point,true);
           updatePrintMeter(state.rubProgress, "刷印");
-          if (state.rubProgress >= 100) revealPrint();
+          if (state.rubProgress >= 100) awaitPeel();
         }
         state.lastPrintPoint = point;
       });
@@ -7686,7 +7752,54 @@ bindTypeAction(lowerTool,()=>runBrush(false));
         updatePrintMeter(0, "刷印");
         tone(130, .1, .017);
       }
-      function revealPrint() {cueIdle();
+let lifting=null;
+function resetPeel(){
+ lifting=null;
+ dom.printTable.classList.remove("peeling");
+ dom.printTable.style.removeProperty("--lift");
+ dom.printTable.tabIndex=-1;
+}
+function layFinishedPaper(){
+ dom.printTable.classList.add("is-cover");
+ state.rubProgress=100;
+ for(const face of $$(".print-char",dom.printWord)){
+  face.dataset.coverage=1;face.style.setProperty("--transfer",1);
+ }
+}
+function awaitPeel(){
+ state.printActive=false;state.printMode="peel";hold(null);useBrush(null);
+ dom.printTable.classList.remove("is-working");
+ dom.printTable.classList.add("peeling");
+ dom.printTable.tabIndex=0;
+ dom.printInstruction.textContent=englishMode?"Lift the paper upward":"向上掀纸";
+ updatePrintMeter(100,"刷印");cueIdle();
+ remember("peel","掀纸");
+}
+function canPeel(){return state.phase==="print"&&reviewIndex<0&&state.printMode==="peel"&&checkClock()}
+dom.printTable.addEventListener("pointerdown",e=>{
+ if(!e.isPrimary||e.button!==0||!canPeel())return;
+ e.preventDefault();lifting={id:e.pointerId,y:e.clientY};
+ dom.printTable.setPointerCapture(e.pointerId);
+});
+function pullPaper(e){
+ if(!lifting||lifting.id!==e.pointerId)return 0;
+ const ratio=clamp((lifting.y-e.clientY)/(dom.printTable.clientHeight*.56));
+ dom.printTable.style.setProperty("--lift",ratio*100+"%");
+ return ratio;
+}
+dom.printTable.addEventListener("pointermove",pullPaper);
+for(const event of ["pointerup","pointercancel","lostpointercapture"])dom.printTable.addEventListener(event,e=>{
+ if(!lifting||e.pointerId!==lifting.id)return;
+ const done=event==="pointerup"&&pullPaper(e)>.44;
+ resetPeel();
+ if(!canPeel())return;
+ if(done)revealPrint();else{dom.printTable.classList.add("peeling");dom.printTable.tabIndex=0}
+});
+dom.printTable.addEventListener("keydown",e=>{
+ if(!e.repeat&&["ArrowUp","Enter"," "].includes(e.key)&&canPeel()){e.preventDefault();e.stopPropagation();revealPrint()}
+});
+
+      function revealPrint() {resetPeel();cueIdle();
         if (state.printMode === "revealed") return;
         state.printMode = "revealed";
         hold(null);
@@ -7697,7 +7810,7 @@ bindTypeAction(lowerTool,()=>runBrush(false));
         dom.printTable.classList.remove("is-cover");
         dom.printTable.classList.add("is-revealed");
         dom.printMainButton.disabled = false;
-        dom.printMainButton.textContent = "拆版 归盘";
+        dom.printMainButton.textContent = "印刷完成";
         dom.printInstruction.textContent = "印刷完成";
         updatePrintMeter(100, "完成");
         tone(380, .12, .018);
@@ -8056,7 +8169,7 @@ function loadStars(){
    }
    stockLeft=stockLeft.map((_,i)=>{
      const total=Math.floor((medals()+2-i)/3),left=data.stockLeft?.[i];
-     return Number.isSafeInteger(left)?Math.max(0,Math.min(left,total)):total;
+     return Number.isSafeInteger(left)?Math.max(0,Math.min(left,total)):0;
    });
  }catch{}
 }
@@ -8066,8 +8179,8 @@ function rateDay(failed){
  if(!isTimed())return;
  const limit=day().limit,elapsed=Math.ceil(Math.max(0,limit-state.timeLeft));
  const count=failed?0:cutoffs(limit).filter(t=>elapsed<=t).length;
- const before=medals(),i=state.dayIndex;
- if(count>(records[i]||0)){records[i]=count;if(count===3)stockLeft[before%3]++}
+ const i=state.dayIndex;
+ if(count>(records[i]||0)){records[i]=count;}
  const penalty=state.errors*4;
  const actual=Math.max(0,Math.ceil(elapsed+(failed?state.penaltyOverflow||0:0)-penalty));
  const run={actual,penalty,count};
@@ -8095,7 +8208,7 @@ function displayRating(){
    pair.append(part("span","",label),part("span","",value));lines.append(pair);
  }
  line(failed?(en?"Time played":"实际用时"):(en?"Completion time":"完成用时"),formatTime(actual));
- line((en?"Wrong picks":"检字失误")+" × "+penalty/4,(penalty?"−":"")+formatTime(penalty));
+ line((en?"Wrong picks":"捡字失误")+" × "+penalty/4,(penalty?"+":"")+formatTime(penalty));
  line(failed?(en?"Time up":"时间到"):(en?"Total time":"总用时"),formatTime(actual+penalty),"score-total");
  panel.append(row,lines);
  const next=part("button","score-continue",en?"Continue":"继续");
@@ -8115,6 +8228,7 @@ function dayScore(){
 }
 function updateSortTool(){
  $("#sortQuick")?.remove();
+ if(state.phase==="print"&&["peel","revealed"].includes(state.printMode))return;
  const phase=state.phase;
  if(phase!==armedPhase)armedPhase="";
  if(!isTimed()||reviewIndex>=0||!sortUses||!["hunt","typeset","print","teardown"].includes(phase))return;
@@ -8139,7 +8253,7 @@ function markQuick(){
  if(!isTimed()||reviewIndex>=0)return;
  const phase=state.phase;
  const kind=phase==="hunt"?0:phase==="print"?2:phase==="teardown"&&care?(care.step===2?0:[3,4].includes(care.step)?1:-1):-1;
- if(!stockLeft[kind]||phase==="print"&&["rub","brush","revealed"].includes(state.printMode))return;
+ if(!stockLeft[kind]||phase==="print"&&["rub","brush","peel","revealed"].includes(state.printMode))return;
  const tray=document.querySelector('[data-scene="'+phase+'"]:not(.recalled) .play-tray');
  if(!tray)return;
  const btn=part("button","one-use",perks()[kind]+" ×"+stockLeft[kind]);
@@ -8393,6 +8507,7 @@ function loadDay(){
         if(save){
           saveCollection(sortingCopy);
           if(suspended&&suspended.mode!=="tutorial"){
+            if(suspended.restore&&suspended.phase==="archive")draft=suspended.draft;
             dayCollection=structuredClone(collection);
             if(suspended.phase==="archive"){
               const saved=new Set(collection.flatMap(b=>b.chars));
@@ -8402,7 +8517,7 @@ function loadDay(){
                 const old=draft.find(d=>d.name===b.name);
                 if(old)old.chars.push(...b.chars);else draft.push(b);
               }
-              renderFiling();
+              if(suspended.restore){suspended.draft=draft;try{localStorage.setItem(saveKey(),JSON.stringify(suspended))}catch{}}else{renderFiling();try{const job=readJob();if(job){job.draft=draft;localStorage.setItem(saveKey(),JSON.stringify(job))}}catch{}}
             }
           }
           won=claimSortAward();
@@ -8587,6 +8702,7 @@ function clearLetterDrag() {
       });
 
       function showResults(timedOut = false) {
+        clearJob();
         if (state.phase === "results") return;
         stopTimer();
         clearTimeout(state.resultsTimer);
@@ -8608,7 +8724,7 @@ function clearLetterDrag() {
         if(needsTutorial()){
           $("#resultProgress").textContent="教程完成";
           $("#resultNote").textContent="";
-          dom.nextDay.textContent="选择步骤";
+          dom.nextDay.textContent="开始闯关";
           dom.retryDay.textContent="再练一次";
         }
         dom.app.classList.remove("score-ready");rateDay(timedOut);displayRating();setPhase("results");
@@ -8641,7 +8757,7 @@ function clearLetterDrag() {
       }
       dom.nextDay.addEventListener("click", () => {
         if (!state.completedOrders) return;
-        if(needsTutorial()){menu();openDays(0);return}
+        if(needsTutorial()){state.mode="challenge";modePicked=true;menu();openDays(state.unlocked);return}
         if(state.freeWord) return menu();
         beginDay(state.dayIndex+1);
       });
@@ -8805,10 +8921,11 @@ if(item.key==="lock")while(lowType(dom.typeGrid))reseatType(lowType(dom.typeGrid
         state.inkAmount=100;
         state.inkProgress=1;
         closeInkOverlay();
-        if(key==="rub"){
+        if(key==="rub"||key==="peel"){
           state.brushProgress=100;
           dom.printTable.style.setProperty("--inked","1");
           waitForBrush(true);
+          if(key==="peel"){layFinishedPaper();awaitPeel()}
         }
       }
       function restoreCare(step){
@@ -9033,7 +9150,7 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
         "返回归盘":"Back to filing","查看转轮分区":"Explore the trays","收工":"Finish session",
         "拖动转盘或点选分区":"Drag or tap a section",
         "新字可按偏旁或字形归类 旧字放回原格":"Group new type by radical or shape. Return known pieces to their original trays",
-        "闯关模式":"Challenge","新手教程":"Tutorial","教程完成":"Tutorial complete","选择步骤":"Choose a step","再练一次":"Practice again","不限时":"No time limit",
+        "闯关模式":"Challenge","新手教程":"Tutorial","教程完成":"Tutorial complete","选择步骤":"Choose a step","向上掀纸":"Lift the paper upward","掀纸":"Lift paper","将字模拖入对应位置":"Drag each type to its matching cell","排版完成":"Typesetting complete","请放入对应位置":"Use the matching cell","开始闯关":"Start challenge","再练一次":"Practice again","不限时":"No time limit",
         "不限时 完成归盘后开启下一日":"No time limit. Return the type to unlock the next day",
         "限时完成归盘 开启下一日":"Return the type in time to unlock the next day",
         "取错字 再试一次":"Wrong piece. Try again",
@@ -9190,6 +9307,157 @@ if(needsTutorial() && cuePhases.includes(state.phase)){
         }
         updateReplayBar();
       }
+// Store game data only. DOM nodes and active gestures are rebuilt on reload.
+const saveKey=()=>"woodTypeJob:v2:"+state.artisan;
+let loadingJob=false,advanceAt=0,advancePhase="",saveWarning=false;
+function readJob(){
+ try{
+  const job=JSON.parse(localStorage.getItem(saveKey()));
+  if(job && cuePhases.includes(job.phase) && ["tutorial","challenge"].includes(job.mode) && Number.isSafeInteger(job.dayIndex)&&job.dayIndex>=0&&job.dayIndex<=state.unlocked)return job;
+ }catch{}
+ return null;
+}
+function clearJob(){
+ suspended=null;
+ try{localStorage.removeItem(saveKey())}catch{}
+}
+function saveJob(){
+ if(!state.artisan||loadingJob||buildingLessons||rebuilding||!cuePhases.includes(state.phase))return;
+ const {phase,mode,dayIndex,freeWord,errors,found,wheelAngle,selectedRadical,printMode,inkProgress,brushProgress,rubProgress}=state;
+ const remaining=isTimed()?Math.max(0,(state.deadline-Date.now())/1000):0;
+ const job={phase,mode,dayIndex,freeWord,errors,remaining,timed:isTimed(),lessonEntry,found,wheelAngle,selectedRadical,held:held?.id};
+ if(needsTutorial())job.frame=lessonFrame;
+ if(phase==="hunt")job.wheel=$$(".hunt-tile",dom.wheelRotor).map(t=>t.dataset.char);
+ else{
+  const slots=$$(".type-slot",dom.typeGrid);
+  job.frame=formeSpec;job.trayPage=trayPage;
+  job.layout=state.placedOrder.map(id=>{
+   const b=$('.placed-type[data-index="'+id+'"]',dom.typeGrid);
+   return [id,slots.indexOf(b.parentElement),b.className,$(".paper-bed",b.parentElement)?.className];
+  });
+  job.blanks=slots.map(t=>!!$(".blank-type",t));
+  for(const kind of ["bamboo","wood"])job[kind]=$$(".setting-target."+kind,dom.typeGrid).map(el=>el.classList.contains("filled"));
+  if(phase==="print")Object.assign(job,{printMode,inkProgress,brushProgress,rubProgress,coverage:$$(".print-char",dom.printWord).map(el=>Number(el.dataset.coverage||0))});
+  if(phase==="teardown")Object.assign(job,{step:care.step,completed:$$("button",board).map(el=>care.done.has(el)),dryLeft:Math.max(0,care.dryEnd-performance.now())});
+  if(phase==="archive")Object.assign(job,{draft,selected,name:boxName.value});
+ }
+ try{localStorage.setItem(saveKey(),JSON.stringify(job))}
+ catch{if(!saveWarning){saveWarning=true;toast(englishMode?"Unable to save locally":"当前浏览器无法保存进度",true)}}
+}
+function restoreBoard(job){
+ prepareTypeset(job.frame);
+ const slots=$$(".type-slot",dom.typeGrid),chips=$$(".loose-type",dom.looseTypes);
+ function strips(kind){
+  $$(".setting-target."+kind,dom.typeGrid).forEach((target,i)=>{if(job[kind][i])fillTarget(dom.typeGrid,target)});
+  return job[kind].length>0&&job[kind].every(Boolean);
+ }
+ state.bigBambooDone=strips("bamboo");updateTypeUI();
+ for(const [id,index] of job.layout)placeType(chips[id].dataset.char,chips[id],slots[index]);
+ for(const run of blankRuns(dom.typeGrid))if(job.blanks[slots.indexOf(run[0])])fillRun(run);
+ updateTypeUI();
+ for(const [,index,classes] of job.layout)if(classes.includes("is-upright"))squareType($(".placed-type",slots[index]));
+ updateTypeUI();
+ for(const [,index,classes,bed] of job.layout){
+  const block=$(".placed-type",slots[index]);
+  if(classes.includes("is-aligned"))reseatType(block);
+  if(bed){liftType(block);if(bed.includes("padded"))padBed($(".paper-bed",slots[index]))}
+ }
+ trayPage=job.trayPage||0;updateTypeUI();state.fixed=strips("wood");updateTypeUI();
+}
+function restoreImpression(job){
+ preparePrint();
+ const m=job.printMode;
+ if(job.inkProgress<1){
+  inkTurns=job.inkProgress*Math.PI*6;
+  state.inkProgress=job.inkProgress;state.inkAmount=job.inkProgress*100;
+  dom.inkstone.style.setProperty("--depth",state.inkProgress);
+  dom.inkstone.style.setProperty("--ink-angle",state.inkProgress*360+"deg");
+  dom.inkPercent.textContent=Math.floor(state.inkAmount)+"%";updatePrintMeter(state.inkAmount,"研磨进度");return;
+ }
+ state.inkProgress=1;state.inkAmount=100;closeInkOverlay();
+ if(m==="ready")return;
+ if(m==="brush")startBrush();
+ else{
+  waitForBrush(true);remember("rub","覆纸印刷");
+  if(m!=="sheet"){
+   dom.printTable.classList.add("is-cover");state.printMode="inked";useBrush(null);
+   dom.printInstruction.textContent="先选上刷";
+   if(m==="rub")coverPaper();
+   if(m==="peel"||m==="revealed"){layFinishedPaper();awaitPeel();if(m==="revealed")revealPrint()}
+  }
+ }
+ state.brushProgress=job.brushProgress;state.rubProgress=job.rubProgress;
+ dom.printTable.style.setProperty("--inked",job.brushProgress/100);
+ $$(".print-char",dom.printWord).forEach((el,i)=>{
+  const value=job.coverage[i];el.dataset.coverage=value;
+  el.style.setProperty(m==="brush"?"--inked":"--transfer",value);
+ });
+ if(m==="brush"||m==="rub")updatePrintMeter(m==="brush"?job.brushProgress:job.rubProgress,m==="brush"?"着墨":"刷印");
+}
+function restoreJob(job){
+ loadingJob=true;
+ try{
+  state.mode=job.mode;state.freeWord=job.freeWord;state.dayIndex=job.dayIndex;
+  dom.app.dataset.mode=job.mode;dom.app.classList.toggle("free",!!state.freeWord);
+  historySteps.length=0;resetDayState();dayCollection=needsTutorial()?[]:structuredClone(collection);
+  if(needsTutorial()){lessonEntry=job.lessonEntry;buildLessonViews(job.frame)}
+  if(!state.freeWord){
+   setPhase("hunt");renderWheel(job.wheel);state.found=job.found;
+   state.selectedRadical=job.selectedRadical;applyRadicalFilter();rotateHunt(job.wheelAngle);updateFoundUI();remember("hunt","捡字");
+  }
+  if(job.phase!=="hunt")restoreBoard(job);
+  if(job.phase==="print")restoreImpression(job);
+  if(job.phase==="teardown"||job.phase==="archive"){
+   restorePrint("rub");layFinishedPaper();awaitPeel();revealPrint();
+   restoreCare(job.step??6);
+   if(job.phase==="archive"){
+    draft=job.draft;selected=job.selected;boxName.value=job.name;renderFiling();
+   }else{
+    $$("button",board).forEach((el,i)=>{if(job.completed[i]){care.done.add(el);if(job.step<3)el.classList.add("out")}});
+    if(job.step===5)care.dryEnd=performance.now()+job.dryLeft;
+    refreshCare();
+   }
+  }
+  state.errors=job.errors;state.timeLeft=job.remaining;syncNavigation();
+ }finally{loadingJob=false}
+}
+function restoreHand(resume){
+ const tool=resume.held&&document.getElementById(resume.held);
+ if(state.phase==="print"&&["brush","rub"].includes(state.printMode))hold(state.printMode==="brush"?lowerTool:upperTool);
+ else if(tool?.closest(".scene.is-active")&&!tool.disabled&&!tool.hidden)hold(tool);
+ if(state.phase==="teardown")refreshCare();
+ if(state.phase==="typeset")updateTypeUI();
+ if(state.phase==="hunt")updateFoundUI();
+ if(held===inkTool)dom.printInstruction.textContent="顺时针研墨三圈";
+ if(held===sheetTool)dom.printInstruction.textContent="点按板框覆纸";
+}
+function completedPhase(){
+ if(state.phase==="hunt"&&state.found.length===targets().length)return 700;
+ if(state.phase==="typeset"&&state.fixed)return 650;
+ if(state.phase==="print"&&state.printMode==="revealed")return 1850;
+ if(state.phase==="archive"&&!dom.finishDay.disabled)return 1400;
+ return 0;
+}
+function autoAdvance(){
+ const wait=completedPhase();
+ if(!wait||reviewIndex>=0||document.hidden||library.open||loadingJob||buildingLessons||rebuilding||letterDrag||wheelDrag){advancePhase="";return}
+ if(advancePhase!==state.phase){advancePhase=state.phase;advanceAt=performance.now()+wait;return}
+ if(performance.now()<advanceAt||!checkClock())return;
+ advancePhase="";
+ if(state.phase==="hunt")prepareTypeset();
+ else if(state.phase==="typeset")preparePrint();
+ else if(state.phase==="print")prepareTeardown();
+ else if(state.phase==="archive")dom.finishDay.click();
+}
+setInterval(autoAdvance,90);
+setInterval(saveJob,950);
+window.addEventListener("pagehide",saveJob);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveJob()});
+$("#continueLocal").onclick=()=>{
+ if(!suspended)return;
+ state.mode=suspended.mode;modePicked=true;dom.app.dataset.mode=state.mode;$("#resumeJob").click();
+};
+
       updateDayTexts();
       setTimerDisplay();
       setPhase("intro");
